@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#1E3A5F" />
+  <title>2027 WINTER OSAKA · 부산 출발 오사카 3박 4일 커플 여행 플래너</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Leaflet Interactive Map CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F8FAFC',
+            card: '#FFFFFF',
+            ink: '#0F172A',
+            muted: '#64748B',
+            indigoJp: '#1E3A5F',
+            terracotta: '#EA580C',
+            sand: '#EFF6FF',
+            matcha: '#0D9488',
+            roseCouple: '#E11D48',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', '"Noto Sans KR"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+    }
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .pt-safe {
+      padding-top: env(safe-area-inset-top);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .tab-content {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 640px) {
+      .mobile-sheet {
+        border-bottom-left-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        border-top-left-radius: 1.5rem !important;
+        border-top-right-radius: 1.5rem !important;
+        padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)) !important;
+        animation: slideUp 0.22s ease-out;
+      }
+      @keyframes slideUp {
+        from { transform: translateY(24px); opacity: 0.7; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background-color: #FFFFFF; padding-bottom: 0; }
+      .print-break { page-break-inside: avoid; }
+    }
+    /* Custom Range Slider for Interactive Budget Planner */
+    input[type="range"].budget-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      outline: none;
+    }
+    input[type="range"].budget-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #1E3A5F;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].budget-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    /* Custom Map Pin Styling */
+    .osaka-pin-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.35);
+      transition: transform 0.15s ease;
+    }
+    .osaka-pin-badge:hover {
+      transform: scale(1.15);
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px !important;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.18) !important;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-terracotta/20 selection:text-terracotta">
+
+  <!-- Toast Notification Box -->
+  <div id="toast" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-2 w-[90%] max-w-sm flex justify-center">
+    <div class="bg-indigoJp text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+      <span id="toast-msg" class="truncate">저장되었습니다.</span>
+    </div>
+  </div>
+
+  <!-- Top Utility Bar -->
+  <div class="bg-indigoJp text-white text-xs py-2 px-3 sm:px-4 pt-safe no-print">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span id="rate-status-dot" class="inline-block w-2 h-2 rounded-full bg-rose-400 animate-pulse shrink-0"></span>
+        <span class="text-slate-200 truncate"><span class="hidden xs:inline">부산↔간사이 · </span>환율: <strong id="header-rate-text">100엔 = 910원</strong></span>
+        <button onclick="fetchLiveExchangeRate(true)" title="실시간 환율 새로고침" class="text-sky-300 hover:text-white p-1.5 rounded-full hover:bg-white/10 transition shrink-0">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="openHotelModal()" class="flex items-center gap-1 bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-full transition text-white font-medium">
+          <i data-lucide="building-2" class="w-3.5 h-3.5 text-sky-300"></i>
+          <span>숙소<span class="hidden sm:inline"> 선택</span></span>
+        </button>
+        <button onclick="openCurrencyModal()" class="flex items-center gap-1 bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-full transition text-white font-medium">
+          <i data-lucide="calculator" class="w-3.5 h-3.5 text-amber-300"></i>
+          <span>환율<span class="hidden sm:inline"> 계산기</span></span>
+        </button>
+        <button onclick="window.print()" class="hidden sm:flex items-center gap-1 text-slate-300 hover:text-white transition ml-1">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span>인쇄</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Header -->
+  <header class="bg-gradient-to-b from-slate-100/90 to-paper border-b border-slate-200/80 pt-5 sm:pt-7 pb-5 sm:pb-6 px-3.5 sm:px-4">
+    <div class="max-w-3xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="px-2.5 py-1 rounded-full bg-indigoJp text-white text-[11px] sm:text-xs font-semibold tracking-wide flex items-center gap-1">
+            <i data-lucide="plane-takeoff" class="w-3.5 h-3.5 text-sky-300"></i> 2027 겨울방학 · 부산(PUS) · 커플 3박 4일
+          </span>
+          <button onclick="openWeatherModal()" id="header-weather-badge" class="px-2.5 py-1 rounded-full bg-sky-100/90 hover:bg-sky-200/80 text-indigoJp text-[11px] sm:text-xs font-semibold flex items-center gap-1.5 border border-sky-200/80 transition cursor-pointer">
+            <span id="header-weather-icon">🌤️</span>
+            <span id="header-weather-text">오사카 날씨 불러오는 중...</span>
+            <i data-lucide="chevron-down" class="w-3 h-3 text-sky-700"></i>
+          </button>
+        </div>
+        <button onclick="copySummaryToClipboard()" class="no-print text-xs text-muted hover:text-indigoJp flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white shadow-2xs transition">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          <span>일정 복사</span>
+        </button>
+      </div>
+
+      <h1 class="font-display text-xl sm:text-3xl font-bold text-indigoJp tracking-tight leading-snug">
+        2027 겨울 오사카 커플 여행 플래너
+      </h1>
+      <p class="text-xs sm:text-sm text-muted mt-1 leading-relaxed">
+        USJ 오픈런 · 오렌지 스트리트·나카자키초 빈티지 & 백화점 쇼핑 · 우메다 야경과 천연온천 힐링 맞춤 플랜
+      </p>
+
+      <!-- Selected 4-Star Hotel Banner -->
+      <div onclick="openHotelModal()" class="mt-4 bg-white hover:bg-sand/50 border border-slate-200/90 rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer transition shadow-2xs">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigoJp/10 text-indigoJp flex items-center justify-center shrink-0">
+            <i data-lucide="bed-double" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <div id="selected-hotel-banner-price" class="text-[11px] font-semibold text-terracotta flex items-center gap-1.5">
+              <span>4성급 역세권 커플 숙소 (1박 약 12.6만 원 · 3박 38만 원)</span>
+            </div>
+            <div id="selected-hotel-banner-name" class="text-xs sm:text-sm font-bold text-ink truncate mt-0.5">
+              코코 호텔 오사카 신사이바시 (신사이바시역 도보 3분)
+            </div>
+          </div>
+        </div>
+        <span class="text-xs font-semibold text-indigoJp bg-sand px-2.5 py-1.5 rounded-lg shrink-0 flex items-center gap-1">
+          변경 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+        </span>
+      </div>
+
+      <!-- 2-Person Budget Progress Bar -->
+      <div class="mt-3.5 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs cursor-pointer hover:border-indigoJp/40 transition" onclick="switchTab('prep')">
+        <div class="flex flex-wrap items-center justify-between gap-1 text-xs mb-2">
+          <span class="font-bold text-indigoJp flex items-center gap-1.5">
+            <i data-lucide="wallet" class="w-3.5 h-3.5 text-matcha"></i>
+            2인 예산 플래너: <span id="header-budget-summary" class="text-ink">예상 지출 1,980,000원 / 총 예산 2,200,000원</span>
+          </span>
+          <span id="header-budget-remain" class="font-semibold text-matcha bg-matcha/10 px-2 py-0.5 rounded-full">여유 220,000원 (10.0%)</span>
+        </div>
+        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+          <div id="header-budget-bar" class="bg-gradient-to-r from-indigoJp via-sky-500 to-matcha h-full rounded-full transition-all duration-300" style="width: 90%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-muted mt-2">
+          <span id="stat-progress">일정 완료: 0 / 0곳</span>
+          <span>클릭하여 슬라이더 예산 플래너 조절 →</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Desktop Sticky Top Navigation Tabs -->
+  <nav class="hidden sm:block sticky top-0 z-30 bg-paper/95 backdrop-blur-md border-b border-slate-200/80 px-4 no-print">
+    <div class="max-w-3xl mx-auto flex items-center justify-between overflow-x-auto no-scrollbar">
+      <button onclick="switchTab('overview')" id="tab-btn-overview" class="nav-tab flex-1 min-w-[84px] py-3.5 text-sm font-semibold border-b-2 border-indigoJp text-indigoJp transition whitespace-nowrap">
+        일정 요약
+      </button>
+      <button onclick="switchTab('itinerary')" id="tab-btn-itinerary" class="nav-tab flex-1 min-w-[84px] py-3.5 text-sm font-medium border-b-2 border-transparent text-muted hover:text-ink transition whitespace-nowrap">
+        상세 일정
+      </button>
+      <button onclick="switchTab('food')" id="tab-btn-food" class="nav-tab flex-1 min-w-[84px] py-3.5 text-sm font-medium border-b-2 border-transparent text-muted hover:text-ink transition whitespace-nowrap">
+        맛집 & 쇼핑
+      </button>
+      <button onclick="switchTab('prep')" id="tab-btn-prep" class="nav-tab flex-1 min-w-[84px] py-3.5 text-sm font-medium border-b-2 border-transparent text-muted hover:text-ink transition whitespace-nowrap">
+        예산 플래너 & 체크
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Fixed Bottom App Tab Bar -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] pb-safe no-print">
+    <div class="grid grid-cols-4 h-16">
+      <button onclick="switchTab('overview')" id="m-tab-btn-overview" class="mobile-nav-tab flex flex-col items-center justify-center gap-1 text-indigoJp font-bold transition">
+        <i data-lucide="layout-grid" class="w-5 h-5"></i>
+        <span class="text-[11px]">일정 요약</span>
+      </button>
+      <button onclick="switchTab('itinerary')" id="m-tab-btn-itinerary" class="mobile-nav-tab flex flex-col items-center justify-center gap-1 text-muted font-medium transition">
+        <i data-lucide="map-pinned" class="w-5 h-5"></i>
+        <span class="text-[11px]">상세 일정</span>
+      </button>
+      <button onclick="switchTab('food')" id="m-tab-btn-food" class="mobile-nav-tab flex flex-col items-center justify-center gap-1 text-muted font-medium transition">
+        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+        <span class="text-[11px]">맛집·쇼핑</span>
+      </button>
+      <button onclick="switchTab('prep')" id="m-tab-btn-prep" class="mobile-nav-tab flex flex-col items-center justify-center gap-1 text-muted font-medium transition">
+        <i data-lucide="wallet" class="w-5 h-5"></i>
+        <span class="text-[11px]">예산·체크</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="max-w-3xl mx-auto px-3.5 sm:px-4 pt-5 sm:pt-6">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: 일정 요약 (OVERVIEW)                -->
+    <!-- ========================================== -->
+    <section id="tab-overview" class="tab-content space-y-6">
+      <!-- Live & 7-Day Osaka Weather Widget -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-bold text-indigoJp flex items-center gap-1.5">
+              <i data-lucide="cloud-sun" class="w-4 h-4 text-sky-500"></i>
+              오사카 실시간 & 주간 날씨 예보
+            </h2>
+            <span id="weather-live-pill" class="text-[11px] font-bold bg-sky-100 text-indigoJp px-2.5 py-0.5 rounded-full">
+              조회 중...
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="weather-updated-time" class="text-[11px] text-muted"></span>
+            <button onclick="fetchOsakaWeather(true)" title="날씨 새로고침" class="text-xs font-semibold text-indigoJp hover:text-terracotta bg-sand hover:bg-sky-100 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              <span>새로고침</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Current Weather Summary Strip -->
+        <div id="weather-current-box" class="bg-gradient-to-r from-indigoJp to-sky-800 text-white rounded-xl p-3.5 mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="weather-curr-emoji" class="text-3xl">🌤️</div>
+            <div>
+              <div class="flex items-baseline gap-2">
+                <span id="weather-curr-temp" class="font-display text-2xl font-bold">--°C</span>
+                <span id="weather-curr-desc" class="text-xs text-sky-200 font-medium">날씨 정보 로딩 중</span>
+              </div>
+              <div id="weather-curr-sub" class="text-[11px] text-slate-200 mt-0.5">
+                체감 --°C · 습도 --% · 풍속 --km/h
+              </div>
+            </div>
+          </div>
+          <div id="weather-outfit-tip" class="text-[11px] bg-white/15 px-3 py-1.5 rounded-lg text-sky-100 max-w-xs">
+            🧥 오사카 현재 기온에 맞는 옷차림 가이드를 불러옵니다.
+          </div>
+        </div>
+
+        <!-- 7-Day Forecast Horizontal Grid -->
+        <div id="weather-weekly-grid" class="flex sm:grid sm:grid-cols-7 gap-2 overflow-x-auto no-scrollbar pb-1 text-center">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- 4-Day Summary Cards -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold text-indigoJp flex items-center gap-2">
+            <i data-lucide="compass" class="w-4 h-4 text-terracotta"></i>
+            3박 4일 커플 핵심 동선 요약
+          </h2>
+          <span class="text-xs text-muted">카드를 누르면 상세 일정으로 이동</span>
+        </div>
+
+        <div id="overview-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Synced 2-Person Budget Summary Table -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-base font-bold text-indigoJp flex items-center gap-2">
+            <i data-lucide="pie-chart" class="w-4 h-4 text-roseCouple"></i>
+            2인 예산 플래너 실시간 요약표
+          </h2>
+          <button onclick="switchTab('prep')" class="text-xs font-semibold text-indigoJp bg-sand hover:bg-sky-100 px-3 py-1 rounded-full transition flex items-center gap-1">
+            <span>예산 슬라이더 조절하기</span>
+            <i data-lucide="sliders-horizontal" class="w-3 h-3"></i>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-muted">
+                <th class="py-2.5 font-semibold">카테고리</th>
+                <th class="py-2.5 font-semibold">포함 항목 (2인 기준)</th>
+                <th class="py-2.5 font-semibold text-right">설정 금액</th>
+              </tr>
+            </thead>
+            <tbody id="overview-budget-tbody" class="divide-y divide-slate-100">
+              <!-- Synced dynamically with Interactive Budget Planner -->
+            </tbody>
+            <tfoot>
+              <tr class="border-t-2 border-slate-200 bg-sand/50">
+                <td colspan="2" class="py-3 font-bold text-indigoJp">총 예상 지출 / 목표 예산</td>
+                <td id="overview-budget-tfoot" class="py-3 font-bold text-indigoJp text-sm text-right">1,980,000원 / 2,200,000원</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Flight & Hotel Comparison Table -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs">
+        <h3 class="text-sm font-bold text-indigoJp flex items-center gap-2 mb-3">
+          <i data-lucide="building-2" class="w-4 h-4 text-terracotta"></i>
+          부산 출발 항공편 & 추천 4성급 커플 숙소 비교
+        </h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs mb-3">
+          <div class="bg-paper p-3.5 rounded-xl border border-slate-200/80">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-indigoJp">코코 호텔 오사카 신사이바시</span>
+              <span class="text-[11px] font-semibold text-matcha bg-matcha/10 px-2 py-0.5 rounded-full">3박 38만 원</span>
+            </div>
+            <p class="text-slate-600 leading-relaxed mt-1">신사이바시역 도보 3분, 파르코·다이마루 백화점 및 오렌지 스트리트 도보권의 깔끔한 4성급 커플 가성비 숙소.</p>
+          </div>
+          <div class="bg-paper p-3.5 rounded-xl border border-slate-200/80">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-indigoJp">크로스 호텔 / 칸데오 더 타워</span>
+              <span class="text-[11px] font-semibold text-terracotta bg-terracotta/10 px-2 py-0.5 rounded-full">3박 52~56만 원</span>
+            </div>
+            <p class="text-slate-600 leading-relaxed mt-1">크로스 호텔(도톤보리 도보 2분) 또는 칸데오 더 타워(최상층 노천 스카이스파) 선택 시 예산 플래너 숙소비에 자동 반영됩니다.</p>
+          </div>
+        </div>
+
+        <div class="bg-sand/70 p-3 rounded-xl border border-sky-200/60 text-xs text-slate-700 flex items-start gap-2">
+          <i data-lucide="plane" class="w-4 h-4 text-indigoJp shrink-0 mt-0.5"></i>
+          <div>
+            <strong>부산(PUS) ↔ 오사카(KIX) 항공 팁:</strong> 에어부산·제주항공·진에어 기준 비행시간 약 <strong>1시간 25분</strong>. 일~수 또는 월~목 일정 선택 시 2인 왕복 <strong>52만 원 내외</strong>(수하물 포함)로 예약 가능합니다.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: 상세 일정 (ITINERARY)               -->
+    <!-- ========================================== -->
+    <section id="tab-itinerary" class="tab-content hidden space-y-5">
+      <!-- Day Selector & Add / Auto-Optimize Buttons -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button onclick="selectDay(1)" data-day="1" class="day-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-indigoJp text-white shadow-2xs transition">Day 1</button>
+          <button onclick="selectDay(2)" data-day="2" class="day-pill px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-muted border border-slate-200 hover:text-ink transition">Day 2</button>
+          <button onclick="selectDay(3)" data-day="3" class="day-pill px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-muted border border-slate-200 hover:text-ink transition">Day 3</button>
+          <button onclick="selectDay(4)" data-day="4" class="day-pill px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-muted border border-slate-200 hover:text-ink transition">Day 4</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 no-print">
+          <button onclick="openOptimizeModal()" class="bg-indigoJp hover:bg-indigoJp/90 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-2xs flex items-center gap-1.5 transition">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+            <span>최적 경로·일정 자동배치</span>
+          </button>
+          <button onclick="openScheduleModal()" class="bg-terracotta hover:bg-terracotta/90 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-2xs flex items-center gap-1 transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>일정 추가</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Osaka Route Map Panel -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden no-print">
+        <div class="px-4 py-3 bg-paper border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="map" class="w-4 h-4 text-terracotta"></i>
+            <span class="text-xs sm:text-sm font-bold text-indigoJp">Day <span id="map-day-label">1</span> 실시간 동선 & 숙소 지도</span>
+            <span id="map-total-dist-badge" class="text-[11px] font-semibold text-matcha bg-matcha/10 px-2 py-0.5 rounded-full">동선 계산 중</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <a id="google-route-link" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-indigoJp hover:text-terracotta bg-white border border-slate-200 px-2.5 py-1 rounded-lg flex items-center gap-1 transition">
+              <i data-lucide="navigation" class="w-3 h-3 text-terracotta"></i>
+              <span>구글맵 전체경로</span>
+            </a>
+            <button type="button" onclick="toggleItineraryMap()" id="toggle-map-btn" class="text-[11px] font-semibold text-muted hover:text-ink bg-white border border-slate-200 px-2.5 py-1 rounded-lg transition">
+              지도 접기
+            </button>
+          </div>
+        </div>
+        <div id="itinerary-map-wrapper" class="relative">
+          <div id="osaka-itinerary-map" class="w-full h-64 sm:h-72 z-10"></div>
+          <div class="px-3.5 py-2 bg-white border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigoJp inline-block"></span>선택 숙소</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-terracotta inline-block"></span>방문 순서 (1, 2, 3...)</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-matcha inline-block"></span>방문 완료</span>
+            </div>
+            <span>핀을 누르면 상세 정보 & 길찾기 가능</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day Theme Banner -->
+      <div class="bg-indigoJp text-white rounded-2xl p-4 sm:p-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="day-banner-sub" class="text-[11px] font-semibold text-sky-300 tracking-wide">DAY 01 · 부산(PUS) 출발</span>
+          <span class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full text-slate-100">
+            패스: <strong id="day-banner-pass">난카이 라피트 + ICOCA</strong>
+          </span>
+        </div>
+        <h2 id="day-banner-title" class="text-base sm:text-lg font-bold mt-1.5 leading-snug">
+          난바 체크인 & 파르코·다이마루 백화점 & 아메리카무라·오렌지 스트리트 빈티지 투어
+        </h2>
+      </div>
+
+      <!-- Vertical Timeline Container -->
+      <div id="itinerary-timeline" class="relative pl-6 border-l-2 border-slate-200 space-y-4 ml-2">
+        <!-- Rendered via JS -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: 맛집 & 쇼핑 (FOOD & SHOP)           -->
+    <!-- ========================================== -->
+    <section id="tab-food" class="tab-content hidden space-y-5">
+      <!-- Category Filter Pills & Add Spot Button -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-1">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button onclick="filterFoodShop('all')" data-filter="all" class="food-filter-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-indigoJp text-white transition whitespace-nowrap">전체 보기</button>
+          <button onclick="filterFoodShop('빈티지/편집숍')" data-filter="빈티지/편집숍" class="food-filter-pill px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-muted border border-slate-200 hover:text-ink transition whitespace-nowrap">🧥 빈티지·편집숍</button>
+          <button onclick="filterFoodShop('백화점')" data-filter="백화점" class="food-filter-pill px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-muted border border-slate-200 hover:text-ink transition whitespace-nowrap">🛍️ 백화점·면세</button>
+          <button onclick="filterFoodShop('맛집')" data-filter="맛집" class="food-filter-pill px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-muted border border-slate-200 hover:text-ink transition whitespace-nowrap">🍲 겨울 맛집</button>
+          <button onclick="filterFoodShop('야경/온천')" data-filter="야경/온천" class="food-filter-pill px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-muted border border-slate-200 hover:text-ink transition whitespace-nowrap">♨️ 야경·온천</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 no-print shrink-0">
+          <button onclick="toggleFoodMap()" id="toggle-food-map-btn" class="bg-white hover:bg-sand text-indigoJp border border-slate-200 text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1 transition">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-terracotta"></i>
+            <span>지도 보기</span>
+          </button>
+          <button onclick="openFoodSpotModal()" class="bg-terracotta hover:bg-terracotta/90 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-2xs flex items-center gap-1 transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>장소 추가</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Food & Shopping Spots Map (Toggleable) -->
+      <div id="food-map-wrapper" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden no-print">
+        <div class="px-4 py-2.5 bg-paper border-b border-slate-200/80 flex items-center justify-between text-xs">
+          <span class="font-bold text-indigoJp flex items-center gap-1.5">
+            <i data-lucide="compass" class="w-3.5 h-3.5 text-terracotta"></i>
+            선택된 카테고리 맛집 · 쇼핑 스팟 지도
+          </span>
+          <span class="text-[11px] text-muted">마커 클릭 시 일정 담기 & 구글맵 연결</span>
+        </div>
+        <div id="osaka-food-map" class="w-full h-64 z-10"></div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="food-shop-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Rendered via JS -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: 예산 플래너 & 체크리스트 (PREP)      -->
+    <!-- ========================================== -->
+    <section id="tab-prep" class="tab-content hidden space-y-6">
+
+      <!-- 1. INTERACTIVE COUPLE BUDGET PLANNER (2인 기준) -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-indigoJp bg-sand px-2.5 py-0.5 rounded-full mb-1">
+              <i data-lucide="sliders-horizontal" class="w-3 h-3 text-terracotta"></i> 2인 커플 맞춤 시뮬레이터
+            </span>
+            <h2 class="text-base sm:text-lg font-bold text-indigoJp">
+              오사카 3박 4일 커플 여행 예산 플래너 (2인 기준)
+            </h2>
+          </div>
+          <button onclick="resetBudgetPlanner()" class="text-xs font-semibold text-muted hover:text-terracotta bg-paper hover:bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>추천 기본값 초기화</span>
+          </button>
+        </div>
+
+        <!-- Total Target Budget Input -->
+        <div class="bg-paper p-3.5 rounded-xl border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <label for="planner-total-budget-input" class="block text-xs font-bold text-indigoJp">커플 총 여행 예산 (원)</label>
+            <p class="text-[11px] text-muted mt-0.5">목표 총 예산을 변경하면 여유 예비비와 여유율이 즉시 계산됩니다.</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm font-bold text-indigoJp">₩</span>
+            <input type="number" id="planner-total-budget-input" value="2200000" step="50000" min="500000" oninput="updatePlannerTotalBudget(this.value)" class="w-36 text-right text-sm sm:text-base font-bold bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-indigoJp" />
+            <span class="text-xs font-semibold text-muted">원</span>
+          </div>
+        </div>
+
+        <!-- Hero Summary Cards (Expected Spend / Spare Reserve / Ratio) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-indigoJp text-white rounded-2xl p-4 shadow-xs">
+            <div class="text-[11px] text-sky-200 font-medium">2인 총 예상 지출</div>
+            <div id="planner-total-spent" class="font-display text-xl font-bold mt-1">1,980,000원</div>
+            <div class="text-[11px] text-slate-300 mt-1">8개 세부 항목 합산</div>
+          </div>
+
+          <div id="planner-reserve-card" class="bg-matcha/10 border border-matcha/25 rounded-2xl p-4">
+            <div class="text-[11px] text-matcha font-bold" id="planner-reserve-label">여유 예비비 (총 예산 - 예상 지출)</div>
+            <div id="planner-reserve-amount" class="font-display text-xl font-bold text-matcha mt-1">+220,000원</div>
+            <div class="text-[11px] text-slate-600 mt-1" id="planner-reserve-desc">현지 돌발 지출·면세 쇼핑 여유분</div>
+          </div>
+
+          <div class="bg-paper border border-slate-200/80 rounded-2xl p-4">
+            <div class="text-[11px] text-muted font-semibold">예산 여유율</div>
+            <div id="planner-ratio-text" class="font-display text-xl font-bold text-indigoJp mt-1">10.0%</div>
+            <div class="text-[11px] text-muted mt-1" id="planner-spend-ratio-sub">총 예산 대비 90.0% 배분</div>
+          </div>
+        </div>
+
+        <!-- Stacked Color Breakdown Bar & Legend -->
+        <div class="bg-paper p-4 rounded-2xl border border-slate-200/80">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span class="font-bold text-indigoJp">항목별 지출 비중</span>
+            <span class="text-[11px] text-muted">슬라이더 조작 시 실시간 반영</span>
+          </div>
+          <div id="planner-stacked-bar" class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden flex gap-0.5">
+            <!-- Rendered via JS -->
+          </div>
+          <div id="planner-legend" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 text-[11px]">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+        <!-- 4 Category Accordions with Sliders & Direct Inputs -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-indigoJp">항목별 예상 비용 조절 (2인 합산)</h3>
+            <span class="text-[11px] text-muted">슬라이더 또는 숫자 직접 입력</span>
+          </div>
+          <div id="planner-categories-container" class="space-y-3">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+        <p class="text-[11px] text-muted bg-sand/60 p-3 rounded-xl border border-sky-200/50 leading-relaxed">
+          💡 항공권 2인(52만 원), 4성급 숙소 3박(38만 원), USJ 입장권 2인(19만 원), 교통패스(14만 원), eSIM·보험(4만 원), 식비·카페(46만 원), 쇼핑(25만 원)을 반영한 기본값(총 198만 원 지출 / 예비비 22만 원)입니다.
+        </p>
+      </div>
+      
+      <!-- 2. Actual Travel Expense Ledger (KRW + JPY) -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-indigoJp flex items-center gap-2">
+              <i data-lucide="coins" class="w-4 h-4 text-terracotta"></i>
+              현지 실제 지출 가계부 (엔화 ¥ + 원화 ₩ 기록)
+            </h2>
+            <p class="text-xs text-muted mt-0.5">여행 중 실제 결제한 금액을 기록해 예산 대비 실지출을 추적하세요.</p>
+          </div>
+          <div class="text-right bg-sand px-3.5 py-2 rounded-xl">
+            <div class="text-[11px] text-muted">실제 기록 지출 합계</div>
+            <div class="text-base font-bold text-indigoJp" id="budget-total-display">0원</div>
+          </div>
+        </div>
+
+        <!-- Add Expense Form -->
+        <form onsubmit="addExpense(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-4 bg-paper p-3 rounded-xl border border-slate-200/70">
+          <div class="sm:col-span-3">
+            <select id="exp-category" class="w-full text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-2.5 focus:outline-none focus:border-indigoJp">
+              <option value="항공/숙박">✈️ 항공/숙박</option>
+              <option value="USJ/패스">🎟️ USJ/패스</option>
+              <option value="식비/카페">🍜 식비/카페</option>
+              <option value="쇼핑">🛍️ 편집숍/쇼핑</option>
+              <option value="야경/온천">♨️ 야경/온천</option>
+            </select>
+          </div>
+          <div class="sm:col-span-4">
+            <input type="text" id="exp-title" placeholder="항목명 (예: 모츠나베 저녁)" required class="w-full text-xs bg-white border border-slate-200 rounded-lg px-3 py-2.5 focus:outline-none focus:border-indigoJp" />
+          </div>
+          <div class="sm:col-span-2">
+            <select id="exp-currency" class="w-full text-xs bg-white border border-slate-200 rounded-lg px-2 py-2.5 focus:outline-none focus:border-indigoJp">
+              <option value="JPY">엔화 (¥)</option>
+              <option value="KRW">원화 (₩)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <input type="number" id="exp-amount" placeholder="금액" min="1" required class="w-full text-xs bg-white border border-slate-200 rounded-lg px-3 py-2.5 focus:outline-none focus:border-indigoJp" />
+          </div>
+          <div class="sm:col-span-1">
+            <button type="submit" class="w-full h-full bg-indigoJp hover:bg-indigoJp/90 text-white text-xs font-semibold py-2.5 rounded-lg transition">
+              추가
+            </button>
+          </div>
+        </form>
+
+        <!-- Expense List -->
+        <div id="expense-list" class="divide-y divide-slate-100 max-h-72 overflow-y-auto">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- 3. Winter Couple Packing & Reservation Checklist -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold text-indigoJp flex items-center gap-2">
+            <i data-lucide="check-square" class="w-4 h-4 text-matcha"></i>
+            겨울 커플 예약 & 방한 준비물 체크리스트
+          </h2>
+          <span id="checklist-count" class="text-xs font-semibold text-matcha bg-matcha/10 px-2.5 py-1 rounded-full">0 / 0 완료</span>
+        </div>
+
+        <!-- Add Checklist Item -->
+        <form onsubmit="addChecklistItem(event)" class="flex gap-2 mb-4">
+          <input type="text" id="new-check-input" placeholder="추가할 준비물 입력 (예: 커플 머리띠, 온천 후 보습크림)" class="flex-1 text-xs bg-paper border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-indigoJp" />
+          <button type="submit" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition">
+            추가
+          </button>
+        </form>
+
+        <div id="checklist-items" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Data Reset Option -->
+      <div class="text-center pt-2 no-print">
+        <button onclick="resetAllData()" class="text-xs text-slate-400 hover:text-terracotta underline transition">
+          전체 일정 · 예산 플래너 · 체크리스트 기본값으로 초기화
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL 1: 4성급 역세권 커플 숙소 선택 모달     -->
+  <!-- ========================================== -->
+  <div id="hotel-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white mobile-sheet rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 max-h-[88vh] overflow-y-auto">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-base font-bold text-indigoJp flex items-center gap-2">
+            <i data-lucide="building-2" class="w-4 h-4 text-terracotta"></i>
+            추천 4성급 역세권 커플 숙소 (3박)
+          </h3>
+          <p class="text-xs text-muted mt-0.5">1박 평균 12.6~18.6만 원대 · 선택 시 예산에 자동 반영</p>
+        </div>
+        <button onclick="closeHotelModal()" class="p-2 text-muted hover:text-ink rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="hotel-options-list" class="space-y-2.5 mt-3">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 2: 엔화 ↔ 원화 실시간 계산기           -->
+  <!-- ========================================== -->
+  <div id="currency-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white mobile-sheet rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 max-h-[88vh] overflow-y-auto">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-indigoJp flex items-center gap-2">
+          <i data-lucide="calculator" class="w-4 h-4 text-terracotta"></i>
+          엔화(JPY) ↔ 원화(KRW) 계산기
+        </h3>
+        <button onclick="closeCurrencyModal()" class="p-2 text-muted hover:text-ink rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-medium text-muted">적용 환율 (100엔당 원화)</label>
+            <button type="button" onclick="fetchLiveExchangeRate(true)" class="text-[11px] font-semibold text-indigoJp hover:text-terracotta flex items-center gap-1 transition">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              <span>실시간 환율 불러오기</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="number" id="exchange-rate-input" value="910" step="0.1" oninput="updateExchangeRate()" class="w-full text-sm font-semibold bg-paper border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-indigoJp" />
+            <span class="text-xs text-muted whitespace-nowrap">원 / 100¥</span>
+          </div>
+          <p id="rate-updated-at" class="text-[11px] text-muted mt-1">실시간 환율 조회 중...</p>
+        </div>
+
+        <div class="bg-paper p-3.5 rounded-xl border border-slate-200/80 space-y-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-indigoJp mb-1">일본 엔화 (JPY ¥)</label>
+            <input type="number" id="calc-jpy" placeholder="1000" oninput="convertFromJpy()" class="w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-terracotta" />
+          </div>
+          <div class="flex justify-center">
+            <i data-lucide="arrow-up-down" class="w-4 h-4 text-muted"></i>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-terracotta mb-1">대한민국 원화 (KRW ₩)</label>
+            <input type="number" id="calc-krw" placeholder="9100" oninput="convertFromKrw()" class="w-full text-base font-bold bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigoJp" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          <button onclick="setQuickJpy(500)" class="text-xs bg-sand hover:bg-slate-200 px-2.5 py-1 rounded-lg font-medium">¥500</button>
+          <button onclick="setQuickJpy(1000)" class="text-xs bg-sand hover:bg-slate-200 px-2.5 py-1 rounded-lg font-medium">¥1,000</button>
+          <button onclick="setQuickJpy(3000)" class="text-xs bg-sand hover:bg-slate-200 px-2.5 py-1 rounded-lg font-medium">¥3,000</button>
+          <button onclick="setQuickJpy(5500)" class="text-xs bg-sand hover:bg-slate-200 px-2.5 py-1 rounded-lg font-medium">¥5,500(면세)</button>
+          <button onclick="setQuickJpy(10000)" class="text-xs bg-sand hover:bg-slate-200 px-2.5 py-1 rounded-lg font-medium">¥10,000</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 2-B: 오사카 실시간 & 주간 날씨 상세 모달 -->
+  <!-- ========================================== -->
+  <div id="weather-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white mobile-sheet rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 max-h-[88vh] overflow-y-auto">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-indigoJp flex items-center gap-2">
+          <i data-lucide="cloud-sun" class="w-4 h-4 text-sky-500"></i>
+          오사카(Osaka) 실시간 & 7일 주간 날씨
+        </h3>
+        <button onclick="closeWeatherModal()" class="p-2 text-muted hover:text-ink rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="weather-modal-body" class="space-y-3">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 3: 일정 추가 / 수정 모달               -->
+  <!-- ========================================== -->
+  <div id="schedule-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white mobile-sheet rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="schedule-modal-title" class="text-base font-bold text-indigoJp">새 일정 추가하기</h3>
+        <button onclick="closeScheduleModal()" class="p-2 text-muted hover:text-ink rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveScheduleItem(event)" class="space-y-3">
+        <input type="hidden" id="sched-id" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1">날짜 선택</label>
+            <select id="sched-day" class="w-full text-xs bg-paper border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigoJp">
+              <option value="1">Day 1 (백화점·오렌지스트리트)</option>
+              <option value="2">Day 2 (유니버설 USJ)</option>
+              <option value="3">Day 3 (나카자키초·야경·온천)</option>
+              <option value="4">Day 4 (구로몬·난바·귀국)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1">시간</label>
+            <input type="time" id="sched-time" value="12:00" required class="w-full text-xs bg-paper border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigoJp" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-1">
+            <label class="block text-xs font-medium text-muted mb-1">카테고리</label>
+            <select id="sched-cat" class="w-full text-xs bg-paper border border-slate-200 rounded-xl px-2.5 py-2.5 focus:outline-none focus:border-indigoJp">
+              <option value="빈티지/편집숍">빈티지/편집숍</option>
+              <option value="백화점">백화점</option>
+              <option value="USJ">USJ</option>
+              <option value="야경/온천">야경/온천</option>
+              <option value="맛집">맛집</option>
+              <option value="이동">이동</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-muted mb-1">장소명 (한국어)</label>
+            <input type="text" id="sched-name" placeholder="예: 나카자키초 빈티지 카페 골목" required class="w-full text-xs bg-paper border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigoJp" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-muted mb-1">일본어 명칭 (구글맵 검색용, 선택)</label>
+          <input type="text" id="sched-jp" placeholder="예: 中崎町" class="w-full text-xs bg-paper border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigoJp" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-muted mb-1">핵심 팁 & 메모</label>
+          <textarea id="sched-tip" rows="2" placeholder="추천 브랜드, 메뉴, 웨이팅 팁 등을 적어보세요." class="w-full text-xs bg-paper border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-indigoJp"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeScheduleModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-muted hover:bg-slate-100">취소</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-indigoJp text-white hover:bg-indigoJp/90">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 4: 맛집 & 쇼핑 장소 추가/수정 모달     -->
+  <!-- ========================================== -->
+  <div id="food-spot-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white mobile-sheet rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="food-spot-modal-title" class="text-base font-bold text-indigoJp">새 맛집 · 쇼핑 장소 추가</h3>
+        <button onclick="closeFoodSpotModal()" class="p-2 text-muted hover:text-ink rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveFoodSpotItem(event)" class="space-y-3">
+        <input type="hidden" id="spot-id" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1">카테고리</label>
+            <select id="spot-cat" class="w-full text-xs bg-paper border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigoJp">
+              <option value="맛집">🍲 겨울 맛집</option>
+              <option value="빈티지/편집숍">🧥 빈티지·편집숍</option>
+              <option value="백화점">🛍️ 백화점·면세</option>
+              <option value="야경/온천">♨️ 야경·온천</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1">위치 / 지역</label>
+            <input type="text" id="spot-area" placeholder="예: 난바 / 우메다 / 신사이바시" required class="w-full text-xs bg-paper border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigoJp" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-muted mb-1">장소명 (가게 또는 쇼핑몰 이름)</label>
+          <input type="text" id="spot-name" placeholder="예: 야키니쿠 리키마루 난바점" required class="w-full text-xs bg-paper border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigoJp" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1">추천 메뉴 / 주요 브랜드</label>
+            <input type="text" id="spot-menu" placeholder="예: 프리미엄 와규 무한리필" required class="w-full text-xs bg-paper border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigoJp" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-muted mb-1">예상 비용 / 혜택</label>
+            <input type="text" id="spot-budget" placeholder="예: 2인 약 ¥8,000" class="w-full text-xs bg-paper border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigoJp" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-muted mb-1">방문 팁 & 메모</label>
+          <textarea id="spot-tip" rows="2" placeholder="예약 팁, 영업시간, 꼭 사야 할 아이템 등을 적어보세요." class="w-full text-xs bg-paper border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-indigoJp"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeFoodSpotModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-muted hover:bg-slate-100">취소</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-indigoJp text-white hover:bg-indigoJp/90">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 5: 최적 경로·일정 자동 배치 모달       -->
+  <!-- ========================================== -->
+  <div id="optimize-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white mobile-sheet rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <span class="inline-flex items-center gap-1 text-[11px] font-bold text-indigoJp bg-sand px-2.5 py-0.5 rounded-full mb-1">
+            <i data-lucide="route" class="w-3 h-3 text-terracotta"></i> 오사카 권역별 최단 거리 & 시간대 알고리즘
+          </span>
+          <h3 class="text-base font-bold text-indigoJp">최적의 경로 & 일정 자동 배치</h3>
+        </div>
+        <button onclick="closeOptimizeModal()" class="p-2 text-muted hover:text-ink rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed mb-3">
+        추가하신 장소를 포함한 모든 일정을 <strong>오사카 지리 좌표(난바·신사이바시·우메다·USJ·구로몬)</strong> 및 <strong>최적 방문 시간대(오전 쇼핑/관광 → 점심 → 오후 편집숍/백화점 → 일몰·야경·온천 → 저녁)</strong> 기준으로 자동 정렬하고 시간을 배분합니다.
+      </p>
+
+      <div class="space-y-2.5 mb-4">
+        <div onclick="runAutoOptimize('current_day')" class="p-3.5 rounded-xl border border-slate-200 hover:border-indigoJp bg-paper hover:bg-sand/70 cursor-pointer transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-indigoJp flex items-center gap-1.5">
+              <i data-lucide="calendar-check" class="w-4 h-4 text-terracotta"></i>
+              현재 선택된 Day <span id="opt-current-day-num">1</span> 동선 · 시간 자동 최적화
+            </span>
+            <span class="text-[11px] font-semibold text-indigoJp bg-white px-2 py-0.5 rounded-md border border-slate-200">추천</span>
+          </div>
+          <p class="text-[11px] text-muted mt-1 leading-relaxed">
+            해당 날짜에 담은 장소들을 출발지(공항/숙소) 기준 최단 직선 거리 순서로 잇고, 식사·야경·온천 적정 시간대에 맞춰 시작 시각을 자동 계산합니다.
+          </p>
+        </div>
+
+        <div onclick="runAutoOptimize('all_days_cluster')" class="p-3.5 rounded-xl border border-slate-200 hover:border-indigoJp bg-paper hover:bg-sand/70 cursor-pointer transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-indigoJp flex items-center gap-1.5">
+              <i data-lucide="map" class="w-4 h-4 text-matcha"></i>
+              3박 4일 전체 권역 클러스터링 & 황금 동선 재배치
+            </span>
+            <span class="text-[11px] font-semibold text-matcha bg-matcha/10 px-2 py-0.5 rounded-md">전체 일정</span>
+          </div>
+          <p class="text-[11px] text-muted mt-1 leading-relaxed">
+            왕복 이동 낭비를 없애기 위해 <strong>Day 1(난바·신사이바시·오렌지스트리트) · Day 2(USJ 종일) · Day 3(나카자키초·우메다 야경·온천) · Day 4(구로몬·난바·귀국)</strong> 권역으로 모든 장소를 자동 분배 후 시간표를 최적화합니다.
+          </p>
+        </div>
+      </div>
+
+      <div id="optimize-preview-box" class="hidden bg-sand/60 border border-sky-200/80 rounded-xl p-3 mb-3 text-xs">
+        <div class="font-bold text-indigoJp mb-1 flex items-center gap-1">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-matcha"></i>
+          <span id="optimize-result-title">최적화 완료</span>
+        </div>
+        <p id="optimize-result-desc" class="text-[11px] text-slate-700 leading-relaxed"></p>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="closeOptimizeModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-muted hover:bg-slate-100">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC               -->
+  <!-- ========================================== -->
+  <script>
+    // 1. Recommended 4-Star Station-Side Couple Hotels (Synced with Budget Planner)
+    const HOTEL_OPTIONS = [
+      {
+        id: 'koko-shinsaibashi',
+        name: '코코 호텔 오사카 신사이바시',
+        area: '신사이바시역 도보 3분 · 쇼핑 아케이드 앞',
+        lat: 34.6749,
+        lng: 135.5015,
+        priceKrw: 380000,
+        price3N: '3박 약 38만 원 (1박 약 12.6만 원)',
+        badge: '추천 기본값 · 가성비 4성급',
+        desc: '신사이바시 파르코·다이마루 및 오렌지 스트리트 도보권, 깔끔한 모던 인테리어의 커플 인기 호텔.'
+      },
+      {
+        id: 'centara-namba',
+        name: '센타라 라이프 남바 호텔 오사카',
+        area: '난바역 도보 4분 · 공항철도 직결권',
+        lat: 34.6632,
+        lng: 135.5028,
+        priceKrw: 450000,
+        price3N: '3박 약 45만 원 (1박 약 15만 원)',
+        badge: '모던 4성급',
+        desc: '라피트 하차 후 캐리어 이동이 매우 편하며 쾌적한 객실 컨디션을 갖춘 4성급 호텔.'
+      },
+      {
+        id: 'cross-hotel',
+        name: '크로스 호텔 오사카 (Cross Hotel Osaka)',
+        area: '난바 · 도톤보리·신사이바시 도보 2분',
+        lat: 34.6698,
+        lng: 135.5005,
+        priceKrw: 520000,
+        price3N: '3박 약 52만 원 (1박 약 17.3만 원)',
+        badge: '도톤보리 핵심 위치',
+        desc: '글리코상·신사이바시·오렌지 스트리트 모두 도보권! 욕조와 샤워실이 분리된 넓고 세련된 객실.'
+      },
+      {
+        id: 'candeo-tower',
+        name: '칸데오 호텔 오사카 더 타워',
+        area: '우메다·요도야바시 · 최상층 스카이스파',
+        lat: 34.6953,
+        lng: 135.5008,
+        priceKrw: 560000,
+        price3N: '3박 약 56만 원 (1박 약 18.6만 원)',
+        badge: '야경·온천 스파 최고',
+        desc: '최상층 노천 스카이 스파(천연온천·노천탕·사우나) 무료 이용으로 겨울 커플 힐링에 최적.'
+      }
+    ];
+
+    const DEFAULT_DAY_META = {
+      1: {
+        shortTitle: '백화점 · 빈티지 · 도톤보리',
+        sub: 'DAY 01 · 부산(PUS) 출발',
+        pass: '난카이 라피트 + ICOCA',
+        title: '난바 체크인 & 파르코·다이마루 백화점 & 아메리카무라·오렌지 스트리트 빈티지 투어'
+      },
+      2: {
+        shortTitle: '유니버설 스튜디오 (USJ)',
+        sub: 'DAY 02 · 종일 테마파크 데이트',
+        pass: 'JR 유메사키선 (ICOCA)',
+        title: 'USJ 슈퍼 닌텐도 월드 · 해리포터 겨울 핫 버터비어 & 난바 모츠나베 저녁'
+      },
+      3: {
+        shortTitle: '나카자키초 · 야경 · 온천',
+        sub: 'DAY 03 · 우메다 쇼핑 & 스파 힐링',
+        pass: '오사카 주유패스 1일권',
+        title: '나카자키초 빈티지 골목 · 우메다 백화점 · 공중정원 일몰 야경 & 천연온천 나니와노유'
+      },
+      4: {
+        shortTitle: '구로몬 미식 · 면세 · 귀국',
+        sub: 'DAY 04 · 부산(PUS) 귀국',
+        pass: '난카이 라피트 특급열차',
+        title: '구로몬 시장 겨울 오뎅·가리비 브런치 & 난바 파크스·돈키호테 쇼핑 후 귀국'
+      }
+    };
+
+    const DEFAULT_ITINERARY = [
+      { id: 'd1-1', day: 1, time: '10:30', cat: '이동', name: '김해공항 출발 → 간사이 공항(KIX) 도착 및 라피트 탑승', jp: '関西国際空港 難波駅', tip: '라피트 왕복권 QR 교환 후 38분 만에 난바역 직행 이동', visited: false },
+      { id: 'd1-2', day: 1, time: '12:30', cat: '맛집', name: '도톤보리 아지노야 본점 (오코노미야키 & 야키소바)', jp: '味乃家 本店', tip: '호텔 짐 보관 후 첫 점심! 믹스 오코노미야키 + 생맥주 추천', visited: false },
+      { id: 'd1-3', day: 1, time: '14:30', cat: '백화점', name: '신사이바시 파르코 & 다이마루 백화점 (게스트 쿠폰 5% 할인)', jp: '心斎橋PARCO 大丸心斎橋店', tip: '여권 지참 후 안내데스크에서 외국인 5% 할인 쿠폰 + 택스리펀 받기', visited: false },
+      { id: 'd1-4', day: 1, time: '16:30', cat: '빈티지/편집숍', name: '아메리카무라 & 호리에 오렌지 스트리트 빈티지·편집숍 투어', jp: 'オレンジストリート 南堀江', tip: '슈프림, 스투시, 빔즈, 세컨드스트리트 등 감성 스트리트·빈티지 쇼핑', visited: false },
+      { id: 'd1-5', day: 1, time: '19:00', cat: '야경/온천', name: '미도스지 겨울 일루미네이션 & 도톤보리 글리코상 야경', jp: '道頓堀 グリコサイン', tip: '에비스바시 다리 위에서 커플 인증샷 촬영', visited: false },
+      { id: 'd1-6', day: 1, time: '20:00', cat: '맛집', name: '이치란 라멘 도톤보리점 (겨울밤 뜨끈한 돈코츠 라멘)', jp: '一蘭 道頓堀店', tip: '비밀소스 3배, 마늘 1쪽, 차슈 추가 추천', visited: false },
+
+      { id: 'd2-1', day: 2, time: '07:45', cat: 'USJ', name: '유니버설 스튜디오 재팬(USJ) 오픈런 입장', jp: 'ユニバーサル・スタジオ・ジャパン', tip: '공식 앱에 입장권 미리 등록 후 입장 즉시 슈퍼 닌텐도 월드 확약권 발급', visited: false },
+      { id: 'd2-2', day: 2, time: '09:30', cat: 'USJ', name: '슈퍼 닌텐도 월드 (마리오 카트 & 키노피오 카페)', jp: 'スーパー・ニンテンドー・ワールド', tip: '파워업 밴드 연동 미니게임 및 마리오 버거·티라미수 디저트', visited: false },
+      { id: 'd2-3', day: 2, time: '14:00', cat: 'USJ', name: '해리포터 존 & 겨울 한정 핫 버터비어', jp: 'ウィザーディング・ワールド・オブ・ハリー・ポッター', tip: '겨울 시즌에만 판매하는 따뜻한 핫 버터비어로 추위 녹이기', visited: false },
+      { id: 'd2-4', day: 2, time: '19:30', cat: '맛집', name: '난바 하카타 모츠나베 (따끈한 겨울 곱창전골 저녁)', jp: '博多もつ鍋 おおやま なんば', tip: '된장(미소) 베이스 모츠나베 + 짬뽕면 사리 마무리 필수', visited: false },
+
+      { id: 'd3-1', day: 3, time: '10:30', cat: '빈티지/편집숍', name: '나카자키초 빈티지 골목 & 감성 로스터리 카페', jp: '中崎町 カフェ', tip: '목조 주택을 개조한 빈티지 옷가게와 디저트 카페 산책', visited: false },
+      { id: 'd3-2', day: 3, time: '13:00', cat: '백화점', name: '우메다 한큐 백화점 & 루쿠아(LUCUA) 쇼핑', jp: '阪急うめだ本店 ルクア大阪', tip: '지하 식품관 손수건·디저트 선물 및 루쿠아 편집숍 투어', visited: false },
+      { id: 'd3-3', day: 3, time: '15:30', cat: '야경/온천', name: '우메다 햅파이브(HEP FIVE) 대관람차 (난방 완비)', jp: 'HEP FIVE 観覧車', tip: '오사카 주유패스 무료! 따뜻한 곤돌라 안에서 우메다 시내 조망', visited: false },
+      { id: 'd3-4', day: 3, time: '17:00', cat: '야경/온천', name: '우메다 스카이빌딩 공중정원 전망대 일몰·야경', jp: '梅田スカイビル 空中庭園展望台', tip: '17시 전후 일몰과 야경을 동시에 감상하는 커플 베스트 스팟', visited: false },
+      { id: 'd3-5', day: 3, time: '19:15', cat: '야경/온천', name: '천연온천 나니와노유 (최상층 노천온천 힐링)', jp: '天然温泉 なにわの湯', tip: '주유패스 무료 입장! 겨울 밤하늘 아래 노천탕에서 피로 완벽 해소', visited: false },
+
+      { id: 'd4-1', day: 4, time: '09:30', cat: '맛집', name: '구로몬 시장 겨울 오뎅·가리비 버터구이·참치회 브런치', jp: '黒門市場', tip: '체크아웃 후 호텔 짐 보관, 아침에 가면 한산하게 미식 투어 가능', visited: false },
+      { id: 'd4-2', day: 4, time: '11:30', cat: '백화점', name: '난바 파크스 & 돈키호테 도톤보리점 마지막 쇼핑', jp: 'なんばパークス ドン・キホーテ', tip: '의약품·입욕제(바브)·곤약젤리 면세 한 번에 해결', visited: false },
+      { id: 'd4-3', day: 4, time: '14:15', cat: '이동', name: '난카이 난바역 라피트 탑승 → 간사이 공항(KIX) 귀국', jp: '南海なんば駅 関西国際空港', tip: '출발 2시간 30분 전 공항 도착 후 551 호라이 만두 & 로이스 구매', visited: false }
+    ];
+
+    const DEFAULT_FOOD_SHOP = [
+      { id: 'fs-1', cat: '빈티지/편집숍', area: '신사이바시 · 호리에', name: '오렌지 스트리트 & 아메리카무라', menu: '슈프림·스투시·빔즈·빈티지 셀렉트숍', budget: '자유 쇼핑', tip: '오사카 스트리트·빈티지 패션의 성지, 커플 시밀러룩 쇼핑 추천' },
+      { id: 'fs-2', cat: '빈티지/편집숍', area: '우메다 · 나카자키초', name: '나카자키초 빈티지 카페 골목', menu: '일본 로컬 빈티지 숍 & 수제 푸딩·드립커피', budget: '카페 2인 약 ¥2,200', tip: '조용한 주택가 골목 감성 산책 코스, 사진 찍기 최고' },
+      { id: 'fs-3', cat: '백화점', area: '신사이바시', name: '신사이바시 파르코 & 다이마루 백화점', menu: '꼼데가르송·메종키츠네·포터·뷰티', budget: '게스트 5% 할인+면세', tip: '안내데스크 여권 제시 시 5% 할인 쿠폰 발급' },
+      { id: 'fs-4', cat: '백화점', area: '우메다', name: '우메다 한큐 백화점 & 루쿠아(LUCUA)', menu: '비비안웨스트우드 손수건·손수건 선물·디저트', budget: '선물용 ¥1,500~', tip: '1층 손수건 코너는 여자친구/지인 선물 가성비 최고' },
+      { id: 'fs-5', cat: '맛집', area: '난바 · 도톤보리', name: '하카타 모츠나베 오오야마', menu: '미소(된장) 모츠나베 + 짬뽕면 사리', budget: '2인 약 ¥5,500', tip: '추운 1~2월 겨울밤에 가장 만족도가 높은 뜨끈한 곱창전골' },
+      { id: 'fs-6', cat: '맛집', area: '우메다 · 난바', name: '규카츠 모토무라', menu: '살치살 규카츠 정식 (돌판 구이)', budget: '2인 약 ¥4,400', tip: '개인 화로에 원하는 굽기로 구워 먹는 겉바속촉 규카츠' },
+      { id: 'fs-7', cat: '맛집', area: '구로몬 시장', name: '구로몬 시장 겨울 오뎅 & 가리비 구이', menu: '무·곤약 오뎅 & 가리비 버터구이', budget: '2인 약 ¥3,000', tip: '마지막 날 오전 브런치로 따뜻하게 즐기기 좋음' },
+      { id: 'fs-8', cat: '야경/온천', area: '우메다 · 텐진바시', name: '천연온천 나니와노유 & 공중정원', menu: '최상층 노천온천 + 173m 야경 전망대', budget: '주유패스 무료', tip: '오사카 주유패스 1일권으로 두 곳 모두 무료 입장 가능' }
+    ];
+
+    const DEFAULT_BUDGET_PLANNER = {
+      totalBudget: 2200000,
+      categories: [
+        {
+          key: 'flight_hotel',
+          label: '항공권 & 숙소 (3박)',
+          color: '#1E3A5F',
+          open: true,
+          fields: [
+            { key: 'flights', label: '왕복 항공권 (부산↔간사이 2인 합산)', value: 520000, min: 400000, max: 950000, step: 10000 },
+            { key: 'hotel', label: '4성급 역세권 호텔 3박 (2인 1실)', value: 380000, min: 220000, max: 800000, step: 10000 }
+          ]
+        },
+        {
+          key: 'tickets_transport',
+          label: '입장권 & 현지 교통',
+          color: '#0D9488',
+          open: true,
+          fields: [
+            { key: 'usj', label: 'USJ 입장권 2인 (익스프레스 제외)', value: 190000, min: 0, max: 550000, step: 10000 },
+            { key: 'passes', label: '라피트 왕복 + 주유패스 + 교통카드 (2인)', value: 140000, min: 80000, max: 250000, step: 10000 },
+            { key: 'roaming', label: 'eSIM / 포켓와이파이 + 여행자보험 (2인)', value: 40000, min: 20000, max: 100000, step: 5000 }
+          ]
+        },
+        {
+          key: 'food_cafe',
+          label: '식비 & 디저트 (4일)',
+          color: '#EA580C',
+          open: true,
+          fields: [
+            { key: 'meals', label: '식사비 (모츠나베·규카츠·라멘 등 2인)', value: 360000, min: 200000, max: 700000, step: 10000 },
+            { key: 'cafes', label: '카페 · 편의점 · 길거리 간식 (2인)', value: 100000, min: 50000, max: 250000, step: 10000 }
+          ]
+        },
+        {
+          key: 'shopping',
+          label: '쇼핑 & 기념품',
+          color: '#7C3AED',
+          open: false,
+          fields: [
+            { key: 'shopping_total', label: '오렌지스트리트 · 백화점 · 돈키호테 (2인)', value: 250000, min: 0, max: 1000000, step: 25000 }
+          ]
+        }
+      ]
+    };
+
+    const DEFAULT_EXPENSES = [
+      { id: 'exp-1', category: '항공/숙박', title: '부산↔간사이 왕복 항공권 2인 (예약 예시)', currency: 'KRW', amount: 520000 },
+      { id: 'exp-2', category: 'USJ/패스', title: 'USJ 입장권 2인 + 오사카 주유패스', currency: 'KRW', amount: 245000 },
+      { id: 'exp-3', category: '식비/카페', title: '하카타 모츠나베 2인 저녁', currency: 'JPY', amount: 5800 }
+    ];
+
+    const DEFAULT_CHECKLIST = [
+      { id: 'chk-1', text: '여권 유효기간 6개월 이상 확인 & 비짓재팬웹(Visit Japan Web) 등록', done: false },
+      { id: 'chk-2', text: 'USJ 입장권 QR코드 & 공식 앱 미리 연동하기', done: false },
+      { id: 'chk-3', text: '난카이 라피트 왕복권 & 오사카 주유패스 1일권 예약', done: false },
+      { id: 'chk-4', text: '일본 eSIM(데이터 무제한) 2인 개통 & 해외결제 트래블로그/트래블월렛 카드', done: false },
+      { id: 'chk-5', text: '겨울 방한 레이어드(히트텍·경량패딩·목도리) & 붙이는 핫팩', done: false },
+      { id: 'chk-6', text: '백화점 게스트 5% 할인쿠폰 & 돈키호테 면세 바코드 캡처', done: false },
+      { id: 'chk-7', text: '110V 돼지코 어댑터 & 대용량 보조배터리(기내 반입)', done: false },
+      { id: 'chk-8', text: '편한 운동화(하루 1.5만 보 이상 도보) & 립밤·핸드크림', done: false }
+    ];
+
+    const STORAGE_KEY = 'osaka_2027_winter_couple_v3';
+
+    let appState = {
+      activeTab: 'overview',
+      selectedDay: 1,
+      foodFilter: 'all',
+      exchangeRate: 910,
+      rateUpdatedAt: '',
+      selectedHotelId: 'koko-shinsaibashi',
+      itinerary: [],
+      foodSpots: [],
+      budgetPlanner: JSON.parse(JSON.stringify(DEFAULT_BUDGET_PLANNER)),
+      expenses: [],
+      checklist: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            itinerary: Array.isArray(parsed.itinerary) && parsed.itinerary.length ? parsed.itinerary : JSON.parse(JSON.stringify(DEFAULT_ITINERARY)),
+            foodSpots: Array.isArray(parsed.foodSpots) && parsed.foodSpots.length ? parsed.foodSpots : JSON.parse(JSON.stringify(DEFAULT_FOOD_SHOP)),
+            budgetPlanner: parsed.budgetPlanner && parsed.budgetPlanner.categories ? parsed.budgetPlanner : JSON.parse(JSON.stringify(DEFAULT_BUDGET_PLANNER)),
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : JSON.parse(JSON.stringify(DEFAULT_EXPENSES)),
+            checklist: Array.isArray(parsed.checklist) && parsed.checklist.length ? parsed.checklist : JSON.parse(JSON.stringify(DEFAULT_CHECKLIST))
+          };
+        } else {
+          appState.itinerary = JSON.parse(JSON.stringify(DEFAULT_ITINERARY));
+          appState.foodSpots = JSON.parse(JSON.stringify(DEFAULT_FOOD_SHOP));
+          appState.budgetPlanner = JSON.parse(JSON.stringify(DEFAULT_BUDGET_PLANNER));
+          appState.expenses = JSON.parse(JSON.stringify(DEFAULT_EXPENSES));
+          appState.checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+        }
+      } catch (e) {
+        appState.itinerary = JSON.parse(JSON.stringify(DEFAULT_ITINERARY));
+        appState.foodSpots = JSON.parse(JSON.stringify(DEFAULT_FOOD_SHOP));
+        appState.budgetPlanner = JSON.parse(JSON.stringify(DEFAULT_BUDGET_PLANNER));
+        appState.expenses = JSON.parse(JSON.stringify(DEFAULT_EXPENSES));
+        appState.checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    // 2. Live JPY -> KRW Exchange Rate Fetcher
+    async function fetchLiveExchangeRate(manualNotify = false) {
+      const dot = document.getElementById('rate-status-dot');
+      const updatedEl = document.getElementById('rate-updated-at');
+      try {
+        let krwPerJpy = null;
+        try {
+          const res = await fetch('https://open.er-api.com/v6/latest/JPY');
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.rates && data.rates.KRW) krwPerJpy = data.rates.KRW;
+          }
+        } catch (err) {
+          // Fallback API
+        }
+
+        if (!krwPerJpy) {
+          const res2 = await fetch('https://api.frankfurter.app/latest?from=JPY&to=KRW');
+          if (res2.ok) {
+            const data2 = await res2.json();
+            if (data2 && data2.rates && data2.rates.KRW) krwPerJpy = data2.rates.KRW;
+          }
+        }
+
+        if (krwPerJpy) {
+          const per100 = Math.round(krwPerJpy * 100 * 10) / 10;
+          appState.exchangeRate = per100;
+          const now = new Date();
+          const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          appState.rateUpdatedAt = `실시간 기준 (${timeStr} 업데이트 · 1엔=${krwPerJpy.toFixed(2)}원)`;
+          if (dot) dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400';
+          if (updatedEl) updatedEl.textContent = appState.rateUpdatedAt;
+          const inputEl = document.getElementById('exchange-rate-input');
+          if (inputEl) inputEl.value = per100;
+          saveState();
+          updateHeaderStats();
+          convertFromJpy();
+          if (appState.activeTab === 'prep') renderExpenses();
+          if (manualNotify) showToast(`실시간 환율 적용 완료: 100엔 = ${per100}원`);
+        } else if (manualNotify) {
+          showToast('외부 환율 서버 연결이 지연되어 현재 설정값을 유지합니다.');
+        }
+      } catch (e) {
+        if (manualNotify) showToast('환율 조회 중 오류가 발생했습니다.');
+      }
+    }
+
+    // 3. Live & 7-Day Osaka Weather (Open-Meteo API)
+    let latestWeatherData = null;
+
+    function getWeatherMeta(code) {
+      if (code === 0) return { emoji: '☀️', label: '맑음' };
+      if (code <= 3) return { emoji: '⛅', label: '구름 조금' };
+      if (code === 45 || code === 48) return { emoji: '🌫️', label: '안개' };
+      if (code >= 51 && code <= 67) return { emoji: '🌧️', label: '비' };
+      if (code >= 71 && code <= 77) return { emoji: '❄️', label: '눈' };
+      if (code >= 80 && code <= 82) return { emoji: '🌦️', label: '소나기' };
+      return { emoji: '🌤️', label: '흐림' };
+    }
+
+    async function fetchOsakaWeather(manualNotify = false) {
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=34.6937&longitude=135.5023&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo';
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Weather API failed');
+        const data = await res.json();
+        latestWeatherData = data;
+        renderOsakaWeather(data);
+        if (manualNotify) showToast('오사카 실시간 & 7일 주간 날씨를 업데이트했습니다.');
+      } catch (e) {
+        const badgeText = document.getElementById('header-weather-text');
+        if (badgeText) badgeText.textContent = '오사카 2°~10°C (겨울 평균)';
+      }
+    }
+
+    function renderOsakaWeather(data) {
+      if (!data || !data.current || !data.daily) return;
+      const curr = data.current;
+      const daily = data.daily;
+      const meta = getWeatherMeta(curr.weather_code);
+      const temp = Math.round(curr.temperature_2m);
+      const appTemp = Math.round(curr.apparent_temperature);
+      const tMin = Math.round(daily.temperature_2m_min[0]);
+      const tMax = Math.round(daily.temperature_2m_max[0]);
+
+      // Header Badge
+      const hIcon = document.getElementById('header-weather-icon');
+      const hText = document.getElementById('header-weather-text');
+      if (hIcon) hIcon.textContent = meta.emoji;
+      if (hText) hText.textContent = `오사카 현재 ${temp}°C · ${meta.label} (${tMin}°/${tMax}°)`;
+
+      // Overview Weather Card
+      const pill = document.getElementById('weather-live-pill');
+      if (pill) pill.textContent = `현재 ${temp}°C · ${meta.label}`;
+      const upd = document.getElementById('weather-updated-time');
+      if (upd) {
+        const now = new Date();
+        upd.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} 기준`;
+      }
+      const cEmoji = document.getElementById('weather-curr-emoji');
+      const cTemp = document.getElementById('weather-curr-temp');
+      const cDesc = document.getElementById('weather-curr-desc');
+      const cSub = document.getElementById('weather-curr-sub');
+      const cTip = document.getElementById('weather-outfit-tip');
+      if (cEmoji) cEmoji.textContent = meta.emoji;
+      if (cTemp) cTemp.textContent = `${temp}°C`;
+      if (cDesc) cDesc.textContent = `${meta.label} (최저 ${tMin}° / 최고 ${tMax}°)`;
+      if (cSub) cSub.textContent = `체감 ${appTemp}°C · 습도 ${curr.relative_humidity_2m}% · 풍속 ${Math.round(curr.wind_speed_10m)}km/h`;
+      if (cTip) {
+        if (temp <= 6) cTip.textContent = '🧥 한겨울 쌀쌀한 날씨! 히트텍 + 두꺼운 코트/패딩과 핫팩을 챙기세요.';
+        else if (temp <= 13) cTip.textContent = '🧣 일교차가 큰 초겨울·초봄 날씨! 경량패딩이나 니트+자켓 레이어드 추천.';
+        else cTip.textContent = '👕 낮에는 포근하고 저녁엔 선선해요! 가벼운 겉옷을 챙기면 쾌적합니다.';
+      }
+
+      // 7-Day Grid
+      const grid = document.getElementById('weather-weekly-grid');
+      if (grid) {
+        const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+        grid.innerHTML = daily.time.map((dateStr, idx) => {
+          const d = new Date(dateStr + 'T00:00:00');
+          const dayLabel = idx === 0 ? '오늘' : dayNames[d.getDay()];
+          const wMeta = getWeatherMeta(daily.weather_code[idx]);
+          const maxT = Math.round(daily.temperature_2m_max[idx]);
+          const minT = Math.round(daily.temperature_2m_min[idx]);
+          const pop = daily.precipitation_probability_max ? daily.precipitation_probability_max[idx] : 0;
+          return `
+            <div class="min-w-[66px] sm:min-w-0 flex-1 rounded-xl p-2 ${idx === 0 ? 'bg-sand border border-sky-200' : 'bg-paper border border-slate-100'}">
+              <div class="text-[11px] font-bold ${idx === 0 ? 'text-indigoJp' : 'text-muted'}">${dayLabel}</div>
+              <div class="text-[10px] text-slate-400">${dateStr.slice(5).replace('-', '/')}</div>
+              <div class="text-lg my-1">${wMeta.emoji}</div>
+              <div class="text-[10px] text-sky-600 font-semibold">${pop}%</div>
+              <div class="text-[11px] font-bold text-ink mt-0.5">${maxT}°</div>
+              <div class="text-[10px] text-slate-400">${minT}°</div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function openWeatherModal() {
+      const modal = document.getElementById('weather-modal');
+      const body = document.getElementById('weather-modal-body');
+      if (latestWeatherData && latestWeatherData.daily) {
+        const daily = latestWeatherData.daily;
+        const curr = latestWeatherData.current;
+        const meta = getWeatherMeta(curr.weather_code);
+        const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+        body.innerHTML = `
+          <div class="bg-indigoJp text-white rounded-xl p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs text-sky-200">오사카(Osaka) 실시간 기온</div>
+              <div class="text-2xl font-bold mt-0.5">${Math.round(curr.temperature_2m)}°C · ${meta.label}</div>
+              <div class="text-[11px] text-slate-200 mt-1">체감 ${Math.round(curr.apparent_temperature)}°C · 습도 ${curr.relative_humidity_2m}%</div>
+            </div>
+            <div class="text-4xl">${meta.emoji}</div>
+          </div>
+          <div class="divide-y divide-slate-100 text-xs">
+            ${daily.time.map((dateStr, idx) => {
+              const d = new Date(dateStr + 'T00:00:00');
+              const wMeta = getWeatherMeta(daily.weather_code[idx]);
+              const pop = daily.precipitation_probability_max ? daily.precipitation_probability_max[idx] : 0;
+              return `
+                <div class="py-2.5 flex items-center justify-between">
+                  <span class="font-semibold text-ink w-20">${dateStr.slice(5)} (${dayNames[d.getDay()]})</span>
+                  <span class="flex items-center gap-1.5">${wMeta.emoji} <span class="text-slate-600">${wMeta.label}</span></span>
+                  <span class="text-sky-600 font-medium">강수 ${pop}%</span>
+                  <span class="font-bold text-ink">${Math.round(daily.temperature_2m_min[idx])}° / <span class="text-terracotta">${Math.round(daily.temperature_2m_max[idx])}°</span></span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        body.innerHTML = `<p class="text-xs text-muted py-4 text-center">날씨 데이터를 불러오는 중입니다...</p>`;
+        fetchOsakaWeather(false);
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeWeatherModal() {
+      const modal = document.getElementById('weather-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 4. Hotel Selector Modal & Sync with Budget Planner
+    function updateHotelBanner() {
+      const hotel = HOTEL_OPTIONS.find(h => h.id === appState.selectedHotelId) || HOTEL_OPTIONS[0];
+      const priceEl = document.getElementById('selected-hotel-banner-price');
+      const nameEl = document.getElementById('selected-hotel-banner-name');
+      if (priceEl) priceEl.innerHTML = `<span>4성급 역세권 커플 숙소 (${hotel.price3N})</span>`;
+      if (nameEl) nameEl.textContent = `${hotel.name} (${hotel.area.split('·')[0].trim()})`;
+    }
+
+    function openHotelModal() {
+      const modal = document.getElementById('hotel-modal');
+      const list = document.getElementById('hotel-options-list');
+      list.innerHTML = HOTEL_OPTIONS.map(h => {
+        const isSelected = h.id === appState.selectedHotelId;
+        return `
+          <div onclick="selectHotel('${h.id}')" class="p-3.5 rounded-xl border cursor-pointer transition ${isSelected ? 'border-indigoJp bg-sand/70' : 'border-slate-200 hover:border-indigoJp/50 bg-white'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isSelected ? 'bg-indigoJp text-white' : 'bg-slate-100 text-slate-600'}">${h.badge}</span>
+              <span class="text-xs font-bold text-terracotta">${h.price3N}</span>
+            </div>
+            <div class="text-sm font-bold text-ink mt-1.5">${h.name}</div>
+            <div class="text-[11px] text-indigoJp font-medium mt-0.5">📍 ${h.area}</div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${h.desc}</p>
+          </div>
+        `;
+      }).join('');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeHotelModal() {
+      const modal = document.getElementById('hotel-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function selectHotel(hotelId) {
+      const hotel = HOTEL_OPTIONS.find(h => h.id === hotelId);
+      if (!hotel) return;
+      appState.selectedHotelId = hotelId;
+
+      // Sync hotel price into Budget Planner
+      const fhCat = appState.budgetPlanner.categories.find(c => c.key === 'flight_hotel');
+      if (fhCat) {
+        const hotelField = fhCat.fields.find(f => f.key === 'hotel');
+        if (hotelField) hotelField.value = hotel.priceKrw;
+      }
+
+      saveState();
+      updateHotelBanner();
+      updateHeaderStats();
+      if (appState.activeTab === 'overview') renderOverview();
+      if (appState.activeTab === 'itinerary') renderItinerary();
+      if (appState.activeTab === 'prep') renderBudgetPlanner();
+      closeHotelModal();
+      showToast(`숙소가 '${hotel.name}'으로 변경되어 예산 플래너에 반영되었습니다.`);
+    }
+
+    // 5. Budget Planner Totals Helper & Tab Switching
+    function getPlannerTotals() {
+      const bp = appState.budgetPlanner;
+      const totalBudget = Number(bp.totalBudget) || 0;
+      let totalSpent = 0;
+      const catTotals = bp.categories.map(cat => {
+        const sum = cat.fields.reduce((acc, f) => acc + Number(f.value || 0), 0);
+        totalSpent += sum;
+        return {
+          key: cat.key,
+          label: cat.label,
+          color: cat.color,
+          sum,
+          fieldNames: cat.fields.map(f => f.label.split('(')[0].trim()).join(' · ')
+        };
+      });
+      const reserve = totalBudget - totalSpent;
+      const reserveRatio = totalBudget > 0 ? (reserve / totalBudget) * 100 : 0;
+      const spentRatio = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
+      return { totalBudget, totalSpent, reserve, reserveRatio, spentRatio, catTotals };
+    }
+
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.id === `tab-btn-${tabName}`) {
+          btn.className = 'nav-tab flex-1 min-w-[84px] py-3.5 text-sm font-semibold border-b-2 border-indigoJp text-indigoJp transition whitespace-nowrap';
+        } else {
+          btn.className = 'nav-tab flex-1 min-w-[84px] py-3.5 text-sm font-medium border-b-2 border-transparent text-muted hover:text-ink transition whitespace-nowrap';
+        }
+      });
+
+      document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
+        if (btn.id === `m-tab-btn-${tabName}`) {
+          btn.className = 'mobile-nav-tab flex flex-col items-center justify-center gap-1 text-indigoJp font-bold transition';
+        } else {
+          btn.className = 'mobile-nav-tab flex flex-col items-center justify-center gap-1 text-muted font-medium transition';
+        }
+      });
+
+      if (tabName === 'overview') renderOverview();
+      if (tabName === 'itinerary') {
+        renderItinerary();
+        setTimeout(() => {
+          if (itineraryMapInstance) itineraryMapInstance.invalidateSize();
+        }, 80);
+      }
+      if (tabName === 'food') {
+        renderFoodShop();
+        setTimeout(() => {
+          if (foodMapInstance) foodMapInstance.invalidateSize();
+        }, 80);
+      }
+      if (tabName === 'prep') {
+        renderBudgetPlanner();
+        renderExpenses();
+        renderChecklist();
+      }
+      if (window.scrollY > 180) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      lucide.createIcons();
+    }
+
+    // 6. Render Overview Tab
+    function renderOverview() {
+      const container = document.getElementById('overview-cards');
+      if (container) {
+        container.innerHTML = [1, 2, 3, 4].map(day => {
+          const meta = DEFAULT_DAY_META[day];
+          const dayItems = appState.itinerary
+            .filter(i => Number(i.day) === day)
+            .sort((a, b) => a.time.localeCompare(b.time));
+          const doneCount = dayItems.filter(i => i.visited).length;
+          return `
+            <div onclick="selectDay(${day}); switchTab('itinerary');" class="p-4 rounded-2xl border border-slate-200/80 bg-paper/70 hover:bg-sand/70 hover:border-indigoJp/40 cursor-pointer transition">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-bold text-indigoJp bg-white px-2.5 py-0.5 rounded-full border border-slate-200">DAY 0${day}</span>
+                <span class="text-[11px] font-semibold text-matcha">${doneCount}/${dayItems.length} 완료</span>
+              </div>
+              <h3 class="text-sm font-bold text-ink mt-1">${meta.shortTitle}</h3>
+              <p class="text-[11px] text-muted mt-1 line-clamp-2 leading-relaxed">${dayItems.map(i => i.name.split('(')[0].trim()).join(' → ')}</p>
+              <div class="mt-2.5 pt-2 border-t border-slate-200/60 flex items-center justify-between text-[11px]">
+                <span class="text-indigoJp font-medium">🎫 ${meta.pass}</span>
+                <span class="text-terracotta font-semibold">상세보기 →</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Synced Budget Summary Table
+      const tbody = document.getElementById('overview-budget-tbody');
+      const tfoot = document.getElementById('overview-budget-tfoot');
+      const { totalBudget, totalSpent, catTotals } = getPlannerTotals();
+      if (tbody) {
+        tbody.innerHTML = catTotals.map(ct => `
+          <tr>
+            <td class="py-2.5 font-semibold text-ink flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${ct.color}"></span>
+              <span>${ct.label}</span>
+            </td>
+            <td class="py-2.5 text-slate-600">${ct.fieldNames}</td>
+            <td class="py-2.5 font-bold text-ink text-right">${ct.sum.toLocaleString()}원</td>
+          </tr>
+        `).join('');
+      }
+      if (tfoot) {
+        tfoot.textContent = `${totalSpent.toLocaleString()}원 / ${totalBudget.toLocaleString()}원`;
+      }
+      lucide.createIcons();
+    }
+
+    // 7. Render Itinerary Tab
+    function getCategoryBadgeStyle(cat) {
+      switch (cat) {
+        case '빈티지/편집숍': return 'bg-purple-50 text-purple-700 border-purple-200';
+        case '백화점': return 'bg-sky-50 text-indigoJp border-sky-200';
+        case 'USJ': return 'bg-amber-50 text-amber-700 border-amber-200';
+        case '야경/온천': return 'bg-teal-50 text-teal-700 border-teal-200';
+        case '맛집': return 'bg-orange-50 text-terracotta border-orange-200';
+        default: return 'bg-slate-100 text-slate-700 border-slate-200';
+      }
+    }
+
+    function selectDay(day) {
+      appState.selectedDay = Number(day);
+      document.querySelectorAll('.day-pill').forEach(btn => {
+        if (Number(btn.dataset.day) === appState.selectedDay) {
+          btn.className = 'day-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-indigoJp text-white shadow-2xs transition';
+        } else {
+          btn.className = 'day-pill px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-muted border border-slate-200 hover:text-ink transition';
+        }
+      });
+      renderItinerary();
+    }
+
+    function renderItinerary() {
+      const day = appState.selectedDay;
+      const meta = DEFAULT_DAY_META[day] || DEFAULT_DAY_META[1];
+      document.getElementById('day-banner-sub').textContent = meta.sub;
+      document.getElementById('day-banner-pass').textContent = meta.pass;
+      document.getElementById('day-banner-title').textContent = meta.title;
+
+      const timeline = document.getElementById('itinerary-timeline');
+      if (!timeline) return;
+      timeline.innerHTML = '';
+
+      const items = appState.itinerary
+        .filter(i => Number(i.day) === day)
+        .sort((a, b) => a.time.localeCompare(b.time));
+
+      items.forEach((item, idx) => {
+        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((item.jp || item.name) + ' 大阪')}`;
+        const card = document.createElement('div');
+        card.className = `relative bg-white rounded-2xl p-4 border transition shadow-2xs ${item.visited ? 'border-matcha/40 bg-paper/70' : 'border-slate-200/80'}`;
+        card.innerHTML = `
+          <span class="absolute -left-[33px] top-4 w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center text-white border-2 border-paper ${item.visited ? 'bg-matcha' : 'bg-terracotta'}">
+            ${idx + 1}
+          </span>
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-display text-xs font-bold text-indigoJp bg-sand px-2.5 py-0.5 rounded-lg">${item.time}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${getCategoryBadgeStyle(item.cat)}">${item.cat}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0 no-print">
+              <button type="button" onclick="toggleVisited('${item.id}')" title="방문 완료 체크" class="p-1.5 rounded-lg transition ${item.visited ? 'text-matcha bg-matcha/10' : 'text-slate-400 hover:text-matcha hover:bg-slate-100'}">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="openScheduleModal('${item.id}')" title="일정 수정" class="p-1.5 text-slate-400 hover:text-indigoJp rounded-lg hover:bg-slate-100 transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" onclick="deleteScheduleItem('${item.id}')" title="일정 삭제" class="p-1.5 text-slate-400 hover:text-terracotta rounded-lg hover:bg-slate-100 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <h3 class="text-sm font-bold mt-2 ${item.visited ? 'line-through text-muted' : 'text-ink'}">${item.name}</h3>
+          ${item.tip ? `<p class="text-xs text-slate-600 mt-1.5 bg-paper p-2.5 rounded-xl border border-slate-200/60 leading-relaxed">${item.tip}</p>` : ''}
+
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] no-print">
+            <button type="button" onclick="focusItineraryPin(${idx})" class="text-indigoJp hover:text-terracotta font-semibold flex items-center gap-1 transition">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-terracotta"></i>
+              <span>앱 지도에서 위치 보기</span>
+            </button>
+            <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="text-muted hover:text-indigoJp font-medium flex items-center gap-1 transition">
+              <span>구글맵 열기</span>
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+          </div>
+        `;
+        timeline.appendChild(card);
+      });
+
+      renderItineraryMap(items);
+      lucide.createIcons();
+    }
+
+    function toggleVisited(id) {
+      const idx = appState.itinerary.findIndex(i => i.id === id);
+      if (idx > -1) {
+        appState.itinerary[idx].visited = !appState.itinerary[idx].visited;
+        saveState();
+        renderItinerary();
+        updateHeaderStats();
+      }
+    }
+
+    function openScheduleModal(id = null) {
+      const modal = document.getElementById('schedule-modal');
+      const titleEl = document.getElementById('schedule-modal-title');
+      if (id) {
+        const item = appState.itinerary.find(i => i.id === id);
+        if (!item) return;
+        titleEl.textContent = '일정 수정하기';
+        document.getElementById('sched-id').value = item.id;
+        document.getElementById('sched-day').value = item.day;
+        document.getElementById('sched-time').value = item.time;
+        document.getElementById('sched-cat').value = item.cat;
+        document.getElementById('sched-name').value = item.name;
+        document.getElementById('sched-jp').value = item.jp || '';
+        document.getElementById('sched-tip').value = item.tip || '';
+      } else {
+        titleEl.textContent = '새 일정 추가하기';
+        document.getElementById('sched-id').value = '';
+        document.getElementById('sched-day').value = appState.selectedDay;
+        document.getElementById('sched-time').value = '14:00';
+        document.getElementById('sched-cat').value = '맛집';
+        document.getElementById('sched-name').value = '';
+        document.getElementById('sched-jp').value = '';
+        document.getElementById('sched-tip').value = '';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeScheduleModal() {
+      const modal = document.getElementById('schedule-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveScheduleItem(e) {
+      e.preventDefault();
+      const id = document.getElementById('sched-id').value;
+      const day = Number(document.getElementById('sched-day').value);
+      const time = document.getElementById('sched-time').value;
+      const cat = document.getElementById('sched-cat').value;
+      const name = document.getElementById('sched-name').value.trim();
+      const jp = document.getElementById('sched-jp').value.trim();
+      const tip = document.getElementById('sched-tip').value.trim();
+
+      if (!name) return;
+
+      if (id) {
+        const idx = appState.itinerary.findIndex(i => i.id === id);
+        if (idx > -1) {
+          appState.itinerary[idx] = { ...appState.itinerary[idx], day, time, cat, name, jp, tip };
+        }
+        showToast('일정이 수정되었습니다.');
+      } else {
+        appState.itinerary.push({
+          id: 'sched-' + Date.now(),
+          day,
+          time,
+          cat,
+          name,
+          jp,
+          tip,
+          visited: false
+        });
+        showToast(`Day ${day}에 새 일정이 추가되었습니다.`);
+      }
+
+      saveState();
+      closeScheduleModal();
+      selectDay(day);
+      updateHeaderStats();
+    }
+
+    function deleteScheduleItem(id) {
+      appState.itinerary = appState.itinerary.filter(i => i.id !== id);
+      saveState();
+      renderItinerary();
+      updateHeaderStats();
+      showToast('일정이 삭제되었습니다.');
+    }
+
+    // 8. Interactive Leaflet Map & Osaka Geo Engine
+    const OSAKA_GEO_ZONES = [
+      { keys: ['간사이', '공항', 'kix'], lat: 34.4347, lng: 135.2441, zone: 'airport', label: '간사이 국제공항' },
+      { keys: ['유니버설', 'usj', '닌텐도', '해리포터'], lat: 34.6654, lng: 135.4323, zone: 'usj', label: '유니버설 스튜디오 재팬' },
+      { keys: ['오렌지', '호리에', '아메리카무라'], lat: 34.6713, lng: 135.4958, zone: 'shinsaibashi', label: '오렌지 스트리트·아메리카무라' },
+      { keys: ['신사이바시', '파르코', '다이마루'], lat: 34.6735, lng: 135.5012, zone: 'shinsaibashi', label: '신사이바시 쇼핑권' },
+      { keys: ['도톤보리', '글리코', '이치란', '아지노야', '돈키호테'], lat: 34.6687, lng: 135.5013, zone: 'namba', label: '도톤보리' },
+      { keys: ['구로몬'], lat: 34.6656, lng: 135.5065, zone: 'namba', label: '구로몬 시장' },
+      { keys: ['난바', '모츠나베', '파크스', '라피트'], lat: 34.6633, lng: 135.5019, zone: 'namba', label: '난바역 권역' },
+      { keys: ['나카자키초'], lat: 34.7067, lng: 135.5055, zone: 'umeda', label: '나카자키초 카페거리' },
+      { keys: ['나니와노유', '텐진바시'], lat: 34.7112, lng: 135.5122, zone: 'umeda', label: '천연온천 나니와노유' },
+      { keys: ['공중정원', '스카이빌딩'], lat: 34.7059, lng: 135.4897, zone: 'umeda', label: '우메다 공중정원' },
+      { keys: ['햅파이브', 'hep'], lat: 34.7040, lng: 135.5003, zone: 'umeda', label: '우메다 햅파이브' },
+      { keys: ['우메다', '한큐', '루쿠아', '규카츠'], lat: 34.7025, lng: 135.4959, zone: 'umeda', label: '우메다역 권역' },
+      { keys: ['오사카성'], lat: 34.6873, lng: 135.5262, zone: 'castle', label: '오사카성' }
+    ];
+
+    function detectPlaceGeo(item) {
+      const text = `${item.name || ''} ${item.area || ''} ${item.jp || ''}`.toLowerCase();
+      for (const z of OSAKA_GEO_ZONES) {
+        if (z.keys.some(k => text.includes(k))) {
+          return { lat: z.lat, lng: z.lng, zone: z.zone, label: z.label };
+        }
+      }
+      return { lat: 34.6687, lng: 135.5013, zone: 'namba', label: '난바·도톤보리 중심권' };
+    }
+
+    function calcDistanceKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    let itineraryMapInstance = null;
+    let itineraryMapLayers = [];
+    let itineraryMarkers = [];
+    let isItineraryMapVisible = true;
+
+    function toggleItineraryMap() {
+      const wrapper = document.getElementById('itinerary-map-wrapper');
+      const btn = document.getElementById('toggle-map-btn');
+      if (!wrapper || !btn) return;
+      isItineraryMapVisible = !isItineraryMapVisible;
+      if (isItineraryMapVisible) {
+        wrapper.classList.remove('hidden');
+        btn.textContent = '지도 접기';
+        if (itineraryMapInstance) itineraryMapInstance.invalidateSize();
+      } else {
+        wrapper.classList.add('hidden');
+        btn.textContent = '지도 펼치기';
+      }
+    }
+
+    function focusItineraryPin(idx) {
+      if (!isItineraryMapVisible) toggleItineraryMap();
+      const mapEl = document.getElementById('osaka-itinerary-map');
+      if (mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const marker = itineraryMarkers[idx];
+      if (marker && itineraryMapInstance) {
+        itineraryMapInstance.setView(marker.getLatLng(), 15, { animate: true });
+        marker.openPopup();
+      }
+    }
+
+    function renderItineraryMap(items) {
+      const dayLabel = document.getElementById('map-day-label');
+      if (dayLabel) dayLabel.textContent = appState.selectedDay;
+
+      const routeLink = document.getElementById('google-route-link');
+      if (routeLink && items.length > 0) {
+        const origin = encodeURIComponent((items[0].jp || items[0].name) + ' 大阪');
+        const dest = encodeURIComponent((items[items.length - 1].jp || items[items.length - 1].name) + ' 大阪');
+        const waypoints = items.slice(1, -1).map(i => encodeURIComponent((i.jp || i.name) + ' 大阪')).join('|');
+        routeLink.href = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}${waypoints ? `&waypoints=${waypoints}` : ''}&travelmode=transit`;
+      }
+
+      if (typeof L === 'undefined') return;
+      const mapEl = document.getElementById('osaka-itinerary-map');
+      if (!mapEl) return;
+
+      if (!itineraryMapInstance) {
+        itineraryMapInstance = L.map('osaka-itinerary-map', { zoomControl: true }).setView([34.675, 135.501], 13);
+        const esriPrimaryTile = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          attribution: '&copy; Esri &copy; OpenStreetMap contributors',
+          maxZoom: 19
+        });
+        const osmDeFallbackTile = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
+          maxZoom: 18
+        });
+        esriPrimaryTile.on('tileerror', function() {
+          if (!itineraryMapInstance.hasLayer(osmDeFallbackTile)) {
+            osmDeFallbackTile.addTo(itineraryMapInstance);
+          }
+        });
+        esriPrimaryTile.addTo(itineraryMapInstance);
+      }
+
+      itineraryMapLayers.forEach(layer => itineraryMapInstance.removeLayer(layer));
+      itineraryMapLayers = [];
+      itineraryMarkers = [];
+
+      const bounds = [];
+      const hotel = HOTEL_OPTIONS.find(h => h.id === appState.selectedHotelId) || HOTEL_OPTIONS[0];
+      if (hotel && hotel.lat && hotel.lng) {
+        const hotelIcon = L.divIcon({
+          className: '',
+          html: `<div class="osaka-pin-badge" style="background-color:#1E3A5F;">🏨</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+        const hMarker = L.marker([hotel.lat, hotel.lng], { icon: hotelIcon })
+          .bindPopup(`<div class="text-xs"><strong>🏨 ${hotel.name}</strong><br/><span class="text-slate-500">${hotel.area}</span></div>`)
+          .addTo(itineraryMapInstance);
+        itineraryMapLayers.push(hMarker);
+        bounds.push([hotel.lat, hotel.lng]);
+      }
+
+      const latLngs = [];
+      let totalDist = 0;
+
+      items.forEach((item, idx) => {
+        const geo = detectPlaceGeo(item);
+        const jitterLat = geo.lat + (idx % 3 - 1) * 0.0012;
+        const jitterLng = geo.lng + ((idx + 1) % 3 - 1) * 0.0014;
+        if (latLngs.length > 0) {
+          const prev = latLngs[latLngs.length - 1];
+          totalDist += calcDistanceKm(prev[0], prev[1], jitterLat, jitterLng);
+        }
+        latLngs.push([jitterLat, jitterLng]);
+        bounds.push([jitterLat, jitterLng]);
+
+        const bg = item.visited ? '#0D9488' : '#EA580C';
+        const pinIcon = L.divIcon({
+          className: '',
+          html: `<div class="osaka-pin-badge" style="background-color:${bg};">${idx + 1}</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+
+        const gUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((item.jp || item.name) + ' 大阪')}`;
+        const marker = L.marker([jitterLat, jitterLng], { icon: pinIcon })
+          .bindPopup(`
+            <div class="text-xs space-y-1 max-w-[200px]">
+              <div class="font-bold text-indigoJp">${idx + 1}. ${item.name}</div>
+              <div class="text-[11px] text-slate-500">${item.time} · ${item.cat}</div>
+              <a href="${gUrl}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] font-semibold text-terracotta underline pt-1">구글맵에서 열기 →</a>
+            </div>
+          `)
+          .addTo(itineraryMapInstance);
+        itineraryMapLayers.push(marker);
+        itineraryMarkers.push(marker);
+      });
+
+      if (latLngs.length > 1) {
+        const poly = L.polyline(latLngs, {
+          color: '#EA580C',
+          weight: 3,
+          opacity: 0.75,
+          dashArray: '6, 6'
+        }).addTo(itineraryMapInstance);
+        itineraryMapLayers.push(poly);
+      }
+
+      const distBadge = document.getElementById('map-total-dist-badge');
+      if (distBadge) {
+        distBadge.textContent = items.length > 1 ? `예상 동선 약 ${totalDist.toFixed(1)}km` : `${items.length}곳 표시 중`;
+      }
+
+      if (bounds.length > 0) {
+        itineraryMapInstance.fitBounds(bounds, { padding: [32, 32], maxZoom: 15 });
+      }
+    }
+
+    // 9. Food & Shopping Tab + Spot Map
+    let foodMapInstance = null;
+    let foodMapLayers = [];
+    let isFoodMapVisible = false;
+
+    function toggleFoodMap() {
+      const wrapper = document.getElementById('food-map-wrapper');
+      const btn = document.getElementById('toggle-food-map-btn');
+      if (!wrapper || !btn) return;
+      isFoodMapVisible = !isFoodMapVisible;
+      if (isFoodMapVisible) {
+        wrapper.classList.remove('hidden');
+        btn.innerHTML = `<i data-lucide="map-pin" class="w-3.5 h-3.5 text-terracotta"></i><span>지도 닫기</span>`;
+        renderFoodMap();
+        setTimeout(() => {
+          if (foodMapInstance) foodMapInstance.invalidateSize();
+        }, 60);
+      } else {
+        wrapper.classList.add('hidden');
+        btn.innerHTML = `<i data-lucide="map-pin" class="w-3.5 h-3.5 text-terracotta"></i><span>지도 보기</span>`;
+      }
+      lucide.createIcons();
+    }
+
+    function renderFoodMap() {
+      if (!isFoodMapVisible || typeof L === 'undefined') return;
+      const mapEl = document.getElementById('osaka-food-map');
+      if (!mapEl) return;
+
+      if (!foodMapInstance) {
+        foodMapInstance = L.map('osaka-food-map').setView([34.682, 135.501], 13);
+        const esriFoodPrimaryTile = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          attribution: '&copy; Esri &copy; OpenStreetMap contributors',
+          maxZoom: 19
+        });
+        const osmDeFoodFallback = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
+          maxZoom: 18
+        });
+        esriFoodPrimaryTile.on('tileerror', function() {
+          if (!foodMapInstance.hasLayer(osmDeFoodFallback)) {
+            osmDeFoodFallback.addTo(foodMapInstance);
+          }
+        });
+        esriFoodPrimaryTile.addTo(foodMapInstance);
+      }
+
+      foodMapLayers.forEach(l => foodMapInstance.removeLayer(l));
+      foodMapLayers = [];
+
+      const filtered = appState.foodFilter === 'all'
+        ? appState.foodSpots
+        : appState.foodSpots.filter(s => s.cat === appState.foodFilter);
+
+      const bounds = [];
+      filtered.forEach((spot, idx) => {
+        const geo = detectPlaceGeo(spot);
+        const lat = geo.lat + (idx % 3 - 1) * 0.0014;
+        const lng = geo.lng + ((idx + 1) % 3 - 1) * 0.0016;
+        bounds.push([lat, lng]);
+
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="osaka-pin-badge" style="background-color:#1E3A5F;">📍</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+
+        const gUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.name + ' 大阪')}`;
+        const marker = L.marker([lat, lng], { icon })
+          .bindPopup(`
+            <div class="text-xs space-y-1 max-w-[210px]">
+              <div class="font-bold text-indigoJp">${spot.name}</div>
+              <div class="text-[11px] text-slate-500">${spot.area} · ${spot.cat}</div>
+              <div class="flex items-center gap-2 pt-1">
+                <button onclick="addFoodSpotToItinerary('${spot.id}')" class="bg-indigoJp text-white text-[11px] px-2 py-0.5 rounded font-semibold">+ 일정 담기</button>
+                <a href="${gUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-terracotta underline">구글맵</a>
+              </div>
+            </div>
+          `)
+          .addTo(foodMapInstance);
+        foodMapLayers.push(marker);
+      });
+
+      if (bounds.length > 0) {
+        foodMapInstance.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
+      }
+    }
+
+    function filterFoodShop(cat) {
+      appState.foodFilter = cat;
+      document.querySelectorAll('.food-filter-pill').forEach(btn => {
+        if (btn.dataset.filter === cat) {
+          btn.className = 'food-filter-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-indigoJp text-white transition whitespace-nowrap';
+        } else {
+          btn.className = 'food-filter-pill px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-muted border border-slate-200 hover:text-ink transition whitespace-nowrap';
+        }
+      });
+      renderFoodShop();
+    }
+
+    function renderFoodShop() {
+      const grid = document.getElementById('food-shop-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const list = appState.foodFilter === 'all'
+        ? appState.foodSpots
+        : appState.foodSpots.filter(s => s.cat === appState.foodFilter);
+
+      list.forEach(item => {
+        const mapQuery = encodeURIComponent(`${item.name} 大阪`);
+        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs flex flex-col justify-between';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border shrink-0 ${getCategoryBadgeStyle(item.cat)}">${item.cat}</span>
+                <span class="text-[11px] text-muted font-medium truncate">📍 ${item.area}</span>
+              </div>
+              <div class="flex items-center gap-0.5 shrink-0 no-print">
+                <button onclick="openFoodSpotModal('${item.id}')" title="수정" class="p-1 text-slate-400 hover:text-indigoJp rounded-lg hover:bg-slate-100 transition">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="deleteFoodSpotItem('${item.id}')" title="삭제" class="p-1 text-slate-400 hover:text-terracotta rounded-lg hover:bg-slate-100 transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            <h3 class="text-sm font-bold text-ink">${item.name}</h3>
+            <p class="text-xs text-indigoJp font-medium mt-1">추천: ${item.menu}</p>
+            ${item.tip ? `<p class="text-xs text-slate-600 mt-2 bg-paper p-2.5 rounded-xl border border-slate-200/60 leading-relaxed">${item.tip}</p>` : ''}
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
+            <span class="font-semibold text-terracotta">${item.budget || '자유 예산'}</span>
+            <div class="flex items-center gap-2">
+              <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="text-muted hover:text-indigoJp font-medium">지도</a>
+              <button onclick="addFoodSpotToItinerary('${item.id}')" class="bg-sand hover:bg-indigoJp hover:text-white text-indigoJp font-semibold px-2.5 py-1 rounded-lg transition">
+                + 일정에 담기
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      renderFoodMap();
+      lucide.createIcons();
+    }
+
+    function openFoodSpotModal(id = null) {
+      const modal = document.getElementById('food-spot-modal');
+      const titleEl = document.getElementById('food-spot-modal-title');
+      if (id) {
+        const spot = appState.foodSpots.find(s => s.id === id);
+        if (!spot) return;
+        titleEl.textContent = '맛집 · 쇼핑 장소 수정';
+        document.getElementById('spot-id').value = spot.id;
+        document.getElementById('spot-cat').value = spot.cat;
+        document.getElementById('spot-area').value = spot.area;
+        document.getElementById('spot-name').value = spot.name;
+        document.getElementById('spot-menu').value = spot.menu;
+        document.getElementById('spot-budget').value = spot.budget || '';
+        document.getElementById('spot-tip').value = spot.tip || '';
+      } else {
+        titleEl.textContent = '새 맛집 · 쇼핑 장소 추가';
+        document.getElementById('spot-id').value = '';
+        document.getElementById('spot-cat').value = appState.foodFilter !== 'all' ? appState.foodFilter : '맛집';
+        document.getElementById('spot-area').value = '';
+        document.getElementById('spot-name').value = '';
+        document.getElementById('spot-menu').value = '';
+        document.getElementById('spot-budget').value = '';
+        document.getElementById('spot-tip').value = '';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeFoodSpotModal() {
+      const modal = document.getElementById('food-spot-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveFoodSpotItem(e) {
+      e.preventDefault();
+      const id = document.getElementById('spot-id').value;
+      const cat = document.getElementById('spot-cat').value;
+      const area = document.getElementById('spot-area').value.trim();
+      const name = document.getElementById('spot-name').value.trim();
+      const menu = document.getElementById('spot-menu').value.trim();
+      const budget = document.getElementById('spot-budget').value.trim() || '자유 예산';
+      const tip = document.getElementById('spot-tip').value.trim();
+
+      if (!name || !area || !menu) return;
+
+      if (id) {
+        const idx = appState.foodSpots.findIndex(s => s.id === id);
+        if (idx > -1) {
+          appState.foodSpots[idx] = { ...appState.foodSpots[idx], cat, area, name, menu, budget, tip };
+        }
+        showToast('장소 정보가 수정되었습니다.');
+      } else {
+        appState.foodSpots.unshift({
+          id: 'fs-custom-' + Date.now(),
+          cat,
+          area,
+          name,
+          menu,
+          budget,
+          tip
+        });
+        showToast(`'${name}' 장소가 추가되었습니다.`);
+      }
+
+      saveState();
+      closeFoodSpotModal();
+      renderFoodShop();
+    }
+
+    function deleteFoodSpotItem(id) {
+      appState.foodSpots = appState.foodSpots.filter(s => s.id !== id);
+      saveState();
+      renderFoodShop();
+      showToast('장소가 삭제되었습니다.');
+    }
+
+    function addFoodSpotToItinerary(spotId) {
+      const spot = appState.foodSpots.find(s => s.id === spotId);
+      if (!spot) return;
+      appState.itinerary.push({
+        id: 'spot-' + Date.now(),
+        day: appState.selectedDay,
+        time: '15:00',
+        cat: spot.cat,
+        name: spot.name,
+        jp: '',
+        tip: `${spot.menu}${spot.tip ? ' · ' + spot.tip : ''}`,
+        visited: false
+      });
+      saveState();
+      updateHeaderStats();
+      showToast(`Day ${appState.selectedDay} 일정에 '${spot.name}'이(가) 추가되었습니다.`);
+    }
+
+    // 9-B. Auto Route & Time Optimization Engine
+    function openOptimizeModal() {
+      const modal = document.getElementById('optimize-modal');
+      const dayNumEl = document.getElementById('opt-current-day-num');
+      const previewBox = document.getElementById('optimize-preview-box');
+      if (dayNumEl) dayNumEl.textContent = appState.selectedDay;
+      if (previewBox) previewBox.classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeOptimizeModal() {
+      const modal = document.getElementById('optimize-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function getCategoryDurationMins(cat) {
+      switch (cat) {
+        case 'USJ': return 180;
+        case '백화점': return 110;
+        case '빈티지/편집숍': return 100;
+        case '야경/온천': return 95;
+        case '맛집': return 75;
+        default: return 60;
+      }
+    }
+
+    function optimizeSingleDayItems(dayItems, dayNum) {
+      if (dayItems.length <= 1) return dayItems;
+      const hotel = HOTEL_OPTIONS.find(h => h.id === appState.selectedHotelId) || HOTEL_OPTIONS[0];
+      let curLat = dayNum === 1 ? 34.4347 : hotel.lat;
+      let curLng = dayNum === 1 ? 135.2441 : hotel.lng;
+
+      const fixedStart = dayItems.filter(i => i.name.includes('간사이') || i.name.includes('오픈런'));
+      const fixedEnd = dayItems.filter(i => i.name.includes('귀국') || i.name.includes('온천'));
+      const middle = dayItems.filter(i => !fixedStart.includes(i) && !fixedEnd.includes(i));
+
+      const sortedMiddle = [];
+      const remaining = [...middle];
+      while (remaining.length > 0) {
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        remaining.forEach((cand, idx) => {
+          const geo = detectPlaceGeo(cand);
+          const dist = calcDistanceKm(curLat, curLng, geo.lat, geo.lng);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestIdx = idx;
+          }
+        });
+        const nextItem = remaining.splice(bestIdx, 1)[0];
+        const nextGeo = detectPlaceGeo(nextItem);
+        curLat = nextGeo.lat;
+        curLng = nextGeo.lng;
+        sortedMiddle.push(nextItem);
+      }
+
+      const ordered = [...fixedStart, ...sortedMiddle, ...fixedEnd];
+      let currentMinutes = dayNum === 2 ? 8 * 60 : (dayNum === 4 ? 9 * 60 + 30 : 10 * 60 + 30);
+
+      return ordered.map((item, idx) => {
+        if (idx > 0) {
+          currentMinutes += getCategoryDurationMins(ordered[idx - 1].cat) + 20;
+        }
+        if (item.name.includes('온천') && currentMinutes < 19 * 60) {
+          currentMinutes = 19 * 60 + 15;
+        }
+        if ((item.name.includes('공중정원') || item.name.includes('일몰')) && currentMinutes < 16 * 60 + 45) {
+          currentMinutes = 17 * 60;
+        }
+        const hh = String(Math.min(22, Math.floor(currentMinutes / 60))).padStart(2, '0');
+        const mm = String(currentMinutes % 60).padStart(2, '0');
+        return { ...item, time: `${hh}:${mm}` };
+      });
+    }
+
+    function runAutoOptimize(mode) {
+      if (mode === 'current_day') {
+        const day = appState.selectedDay;
+        const target = appState.itinerary.filter(i => Number(i.day) === day);
+        const others = appState.itinerary.filter(i => Number(i.day) !== day);
+        const optimized = optimizeSingleDayItems(target, day);
+        appState.itinerary = [...others, ...optimized];
+
+        document.getElementById('optimize-result-title').textContent = `Day ${day} 최단 동선 · 시간표 최적화 완료`;
+        document.getElementById('optimize-result-desc').textContent = optimized.map(i => `${i.time} ${i.name.split('(')[0].trim()}`).join(' → ');
+      } else {
+        const clustered = { 1: [], 2: [], 3: [], 4: [] };
+        appState.itinerary.forEach(item => {
+          const geo = detectPlaceGeo(item);
+          if (item.name.includes('귀국') || geo.label.includes('구로몬') || item.name.includes('파크스')) {
+            clustered[4].push({ ...item, day: 4 });
+          } else if (geo.zone === 'usj') {
+            clustered[2].push({ ...item, day: 2 });
+          } else if (geo.zone === 'umeda' || geo.zone === 'castle') {
+            clustered[3].push({ ...item, day: 3 });
+          } else {
+            clustered[1].push({ ...item, day: 1 });
+          }
+        });
+
+        appState.itinerary = [
+          ...optimizeSingleDayItems(clustered[1], 1),
+          ...optimizeSingleDayItems(clustered[2], 2),
+          ...optimizeSingleDayItems(clustered[3], 3),
+          ...optimizeSingleDayItems(clustered[4], 4)
+        ];
+
+        document.getElementById('optimize-result-title').textContent = '3박 4일 전체 권역 황금 동선 재배치 완료';
+        document.getElementById('optimize-result-desc').textContent = `Day 1(${clustered[1].length}곳) · Day 2(${clustered[2].length}곳) · Day 3(${clustered[3].length}곳) · Day 4(${clustered[4].length}곳)으로 권역별 최적 정렬되었습니다.`;
+      }
+
+      document.getElementById('optimize-preview-box').classList.remove('hidden');
+      saveState();
+      renderItinerary();
+      updateHeaderStats();
+      showToast('최적의 경로와 시간표로 자동 배치되었습니다!');
+    }
+
+    // 10. Interactive Budget Planner & Actual Expense Ledger
+    function renderBudgetPlanner() {
+      const bp = appState.budgetPlanner;
+      document.getElementById('planner-total-budget-input').value = bp.totalBudget;
+
+      const catContainer = document.getElementById('planner-categories-container');
+      catContainer.innerHTML = '';
+
+      bp.categories.forEach((cat, cIdx) => {
+        const catSum = cat.fields.reduce((acc, f) => acc + Number(f.value || 0), 0);
+        const card = document.createElement('div');
+        card.className = 'border border-slate-200/90 rounded-2xl overflow-hidden bg-paper/60';
+
+        const fieldsHtml = cat.fields.map((field, fIdx) => `
+          <div class="pt-3 first:pt-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label class="text-xs font-medium text-ink">${field.label}</label>
+              <div class="flex items-center gap-1">
+                <input
+                  type="number"
+                  value="${field.value}"
+                  min="${field.min}"
+                  max="${field.max}"
+                  step="${field.step}"
+                  data-cat="${cIdx}"
+                  data-field="${fIdx}"
+                  oninput="handleBudgetFieldChange(${cIdx}, ${fIdx}, this.value, 'input')"
+                  class="w-28 text-right text-xs font-bold bg-white border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:border-indigoJp"
+                />
+                <span class="text-[11px] text-muted">원</span>
+              </div>
+            </div>
+            <input
+              type="range"
+              value="${field.value}"
+              min="${field.min}"
+              max="${field.max}"
+              step="${field.step}"
+              data-cat="${cIdx}"
+              data-field="${fIdx}"
+              oninput="handleBudgetFieldChange(${cIdx}, ${fIdx}, this.value, 'slider')"
+              class="budget-slider w-full"
+            />
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+              <span>${(field.min / 10000).toLocaleString()}만</span>
+              <span>${(field.max / 10000).toLocaleString()}만</span>
+            </div>
+          </div>
+        `).join('');
+
+        card.innerHTML = `
+          <button type="button" onclick="toggleBudgetCategory(${cIdx})" class="w-full px-4 py-3 bg-white hover:bg-slate-50 flex items-center justify-between gap-2 transition text-left">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cat.color}"></span>
+              <span class="text-xs sm:text-sm font-bold text-ink">${cat.label}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="planner-cat-sum-${cIdx}" class="text-xs sm:text-sm font-bold" style="color: ${cat.color}">${catSum.toLocaleString()}원</span>
+              <i data-lucide="${cat.open ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-muted"></i>
+            </div>
+          </button>
+          <div class="${cat.open ? 'block' : 'hidden'} px-4 pb-4 pt-3 border-t border-slate-100 space-y-3 divide-y divide-slate-200/60">
+            ${fieldsHtml}
+          </div>
+        `;
+        catContainer.appendChild(card);
+      });
+
+      refreshBudgetPlannerSummary();
+      lucide.createIcons();
+    }
+
+    function toggleBudgetCategory(cIdx) {
+      appState.budgetPlanner.categories[cIdx].open = !appState.budgetPlanner.categories[cIdx].open;
+      saveState();
+      renderBudgetPlanner();
+    }
+
+    function updatePlannerTotalBudget(val) {
+      appState.budgetPlanner.totalBudget = Math.max(0, Number(val) || 0);
+      saveState();
+      refreshBudgetPlannerSummary();
+      updateHeaderStats();
+    }
+
+    function handleBudgetFieldChange(cIdx, fIdx, rawVal, source) {
+      const val = Math.max(0, Number(rawVal) || 0);
+      appState.budgetPlanner.categories[cIdx].fields[fIdx].value = val;
+
+      // Sync paired slider / number input in DOM without full re-render so dragging stays smooth
+      const pairType = source === 'slider' ? 'number' : 'range';
+      const pairEl = document.querySelector(`#planner-categories-container input[type="${pairType}"][data-cat="${cIdx}"][data-field="${fIdx}"]`);
+      if (pairEl) pairEl.value = val;
+
+      // Update category subtotal text
+      const cat = appState.budgetPlanner.categories[cIdx];
+      const catSum = cat.fields.reduce((acc, f) => acc + Number(f.value || 0), 0);
+      const sumEl = document.getElementById(`planner-cat-sum-${cIdx}`);
+      if (sumEl) sumEl.textContent = `${catSum.toLocaleString()}원`;
+
+      saveState();
+      refreshBudgetPlannerSummary();
+      updateHeaderStats();
+    }
+
+    function refreshBudgetPlannerSummary() {
+      const { totalBudget, totalSpent, reserve, reserveRatio, spentRatio, catTotals } = getPlannerTotals();
+
+      document.getElementById('planner-total-spent').textContent = `${totalSpent.toLocaleString()}원`;
+
+      const reserveCard = document.getElementById('planner-reserve-card');
+      const reserveLabel = document.getElementById('planner-reserve-label');
+      const reserveAmount = document.getElementById('planner-reserve-amount');
+      const reserveDesc = document.getElementById('planner-reserve-desc');
+
+      if (reserve >= 0) {
+        reserveCard.className = 'bg-matcha/10 border border-matcha/25 rounded-2xl p-4';
+        reserveLabel.className = 'text-[11px] text-matcha font-bold';
+        reserveLabel.textContent = '여유 예비비 (총 예산 - 예상 지출)';
+        reserveAmount.className = 'font-display text-xl font-bold text-matcha mt-1';
+        reserveAmount.textContent = `+${reserve.toLocaleString()}원`;
+        reserveDesc.textContent = '현지 돌발 지출·면세 쇼핑 여유분';
+      } else {
+        reserveCard.className = 'bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4';
+        reserveLabel.className = 'text-[11px] text-roseCouple font-bold';
+        reserveLabel.textContent = '예산 초과 금액 (총 예산 - 예상 지출)';
+        reserveAmount.className = 'font-display text-xl font-bold text-roseCouple mt-1';
+        reserveAmount.textContent = `${reserve.toLocaleString()}원`;
+        reserveDesc.textContent = '총 예산을 늘리거나 항목별 금액을 줄여보세요';
+      }
+
+      const ratioEl = document.getElementById('planner-ratio-text');
+      ratioEl.textContent = `${reserveRatio.toFixed(1)}%`;
+      ratioEl.className = `font-display text-xl font-bold mt-1 ${reserve >= 0 ? 'text-indigoJp' : 'text-roseCouple'}`;
+      document.getElementById('planner-spend-ratio-sub').textContent = `총 예산 대비 ${spentRatio.toFixed(1)}% 배분`;
+
+      // Render Stacked Breakdown Bar & Legend
+      const barEl = document.getElementById('planner-stacked-bar');
+      const legendEl = document.getElementById('planner-legend');
+      barEl.innerHTML = '';
+      legendEl.innerHTML = '';
+
+      const denominator = Math.max(totalBudget, totalSpent, 1);
+      catTotals.forEach(ct => {
+        const pctOfDenom = (ct.sum / denominator) * 100;
+        const pctOfSpent = totalSpent > 0 ? Math.round((ct.sum / totalSpent) * 100) : 0;
+
+        if (ct.sum > 0) {
+          const seg = document.createElement('div');
+          seg.style.width = `${pctOfDenom}%`;
+          seg.style.backgroundColor = ct.color;
+          seg.className = 'h-full transition-all duration-200';
+          seg.title = `${ct.label}: ${ct.sum.toLocaleString()}원 (${pctOfSpent}%)`;
+          barEl.appendChild(seg);
+        }
+
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between gap-1 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/70';
+        item.innerHTML = `
+          <span class="flex items-center gap-1.5 truncate text-slate-600">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${ct.color}"></span>
+            <span class="truncate">${ct.label.split(' ')[0]}</span>
+          </span>
+          <span class="font-bold text-ink shrink-0">${pctOfSpent}%</span>
+        `;
+        legendEl.appendChild(item);
+      });
+    }
+
+    function resetBudgetPlanner() {
+      appState.budgetPlanner = JSON.parse(JSON.stringify(DEFAULT_BUDGET_PLANNER));
+      appState.selectedHotelId = 'koko-shinsaibashi';
+      saveState();
+      updateHotelBanner();
+      renderBudgetPlanner();
+      updateHeaderStats();
+      showToast('예산 플래너가 기본 추천값(198만 원 지출 / 예비비 22만 원)으로 초기화되었습니다.');
+    }
+
+    function jpyToKrw(jpy) {
+      return Math.round((Number(jpy) / 100) * appState.exchangeRate);
+    }
+
+    function getExpenseKrw(exp) {
+      return exp.currency === 'JPY' ? jpyToKrw(exp.amount) : Number(exp.amount);
+    }
+
+    function renderExpenses() {
+      const list = document.getElementById('expense-list');
+      list.innerHTML = '';
+
+      let totalKrw = 0;
+
+      if (appState.expenses.length === 0) {
+        list.innerHTML = `<p class="text-xs text-muted text-center py-6">아직 기록된 지출 내역이 없습니다.</p>`;
+      } else {
+        appState.expenses.forEach(exp => {
+          const itemKrw = getExpenseKrw(exp);
+          totalKrw += itemKrw;
+          const row = document.createElement('div');
+          row.className = 'py-2.5 flex items-center justify-between gap-2 text-xs';
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="px-2 py-0.5 rounded-md bg-sand text-indigoJp font-semibold shrink-0">${exp.category}</span>
+              <span class="font-medium text-ink truncate">${exp.title}</span>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="text-right">
+                ${exp.currency === 'JPY'
+                  ? `<div class="font-bold text-ink">¥${Number(exp.amount).toLocaleString()}</div>
+                     <div class="text-[10px] text-muted">${itemKrw.toLocaleString()}원</div>`
+                  : `<div class="font-bold text-ink">${itemKrw.toLocaleString()}원</div>
+                     <div class="text-[10px] text-muted">원화 결제/예산</div>`
+                }
+              </div>
+              <button onclick="deleteExpense('${exp.id}')" class="text-slate-300 hover:text-terracotta p-1">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      document.getElementById('budget-total-display').textContent = `${totalKrw.toLocaleString()}원`;
+      updateHeaderStats();
+      lucide.createIcons();
+    }
+
+    function addExpense(e) {
+      e.preventDefault();
+      const category = document.getElementById('exp-category').value;
+      const title = document.getElementById('exp-title').value.trim();
+      const currency = document.getElementById('exp-currency').value;
+      const amount = Number(document.getElementById('exp-amount').value);
+
+      if (!title || amount <= 0) return;
+
+      appState.expenses.unshift({
+        id: 'exp-' + Date.now(),
+        category,
+        title,
+        currency,
+        amount
+      });
+
+      document.getElementById('exp-title').value = '';
+      document.getElementById('exp-amount').value = '';
+
+      saveState();
+      renderExpenses();
+      showToast('경비 내역이 추가되었습니다.');
+    }
+
+    function deleteExpense(id) {
+      appState.expenses = appState.expenses.filter(e => e.id !== id);
+      saveState();
+      renderExpenses();
+    }
+
+    // 11. Checklist Logic
+    function renderChecklist() {
+      const container = document.getElementById('checklist-items');
+      container.innerHTML = '';
+
+      let doneCount = 0;
+      appState.checklist.forEach(item => {
+        if (item.done) doneCount++;
+        const el = document.createElement('div');
+        el.className = `flex items-center justify-between gap-2 p-3 rounded-xl border transition ${item.done ? 'bg-paper border-slate-200/60' : 'bg-white border-slate-200'}`;
+        el.innerHTML = `
+          <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklist('${item.id}')" class="accent-matcha w-4 h-4 rounded cursor-pointer shrink-0" />
+            <span class="text-xs font-medium truncate ${item.done ? 'line-through text-muted' : 'text-ink'}">${item.text}</span>
+          </label>
+          <button onclick="deleteChecklist('${item.id}')" class="text-slate-300 hover:text-terracotta p-1 shrink-0">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        `;
+        container.appendChild(el);
+      });
+
+      document.getElementById('checklist-count').textContent = `${doneCount} / ${appState.checklist.length} 완료`;
+      lucide.createIcons();
+    }
+
+    function toggleChecklist(id) {
+      const idx = appState.checklist.findIndex(c => c.id === id);
+      if (idx > -1) {
+        appState.checklist[idx].done = !appState.checklist[idx].done;
+        saveState();
+        renderChecklist();
+      }
+    }
+
+    function addChecklistItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-check-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appState.checklist.push({
+        id: 'chk-' + Date.now(),
+        text,
+        done: false
+      });
+      input.value = '';
+      saveState();
+      renderChecklist();
+      showToast('준비물이 추가되었습니다.');
+    }
+
+    function deleteChecklist(id) {
+      appState.checklist = appState.checklist.filter(c => c.id !== id);
+      saveState();
+      renderChecklist();
+    }
+
+    // 12. Header Stats & Currency Calculator Modal
+    function updateHeaderStats() {
+      const totalSpots = appState.itinerary.length;
+      const visitedSpots = appState.itinerary.filter(i => i.visited).length;
+      document.getElementById('stat-progress').textContent = `일정 완료: ${visitedSpots} / ${totalSpots}곳`;
+
+      const { totalBudget, totalSpent, reserve, reserveRatio, spentRatio } = getPlannerTotals();
+      const ratioPct = Math.min(100, Math.max(0, Math.round(spentRatio * 10) / 10));
+
+      document.getElementById('header-budget-summary').textContent = `예상 지출 ${totalSpent.toLocaleString()}원 / 총 예산 ${totalBudget.toLocaleString()}원`;
+      const remainEl = document.getElementById('header-budget-remain');
+      const barEl = document.getElementById('header-budget-bar');
+      if (reserve >= 0) {
+        remainEl.textContent = `여유 ${reserve.toLocaleString()}원 (${reserveRatio.toFixed(1)}%)`;
+        remainEl.className = 'font-semibold text-matcha bg-matcha/10 px-2 py-0.5 rounded-full';
+        barEl.className = 'bg-gradient-to-r from-indigoJp via-sky-500 to-matcha h-full rounded-full transition-all duration-300';
+      } else {
+        remainEl.textContent = `초과 ${Math.abs(reserve).toLocaleString()}원`;
+        remainEl.className = 'font-semibold text-roseCouple bg-rose-500/10 px-2 py-0.5 rounded-full';
+        barEl.className = 'bg-gradient-to-r from-terracotta to-roseCouple h-full rounded-full transition-all duration-300';
+      }
+      barEl.style.width = `${ratioPct}%`;
+      document.getElementById('header-rate-text').textContent = `100엔 = ${appState.exchangeRate}원`;
+    }
+
+    function openCurrencyModal() {
+      const modal = document.getElementById('currency-modal');
+      document.getElementById('exchange-rate-input').value = appState.exchangeRate;
+      document.getElementById('calc-jpy').value = 1000;
+      convertFromJpy();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCurrencyModal() {
+      const modal = document.getElementById('currency-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateExchangeRate() {
+      const rate = Number(document.getElementById('exchange-rate-input').value);
+      if (rate > 0) {
+        appState.exchangeRate = rate;
+        appState.rateUpdatedAt = '수동 직접 입력 적용 중';
+        const statusText = document.getElementById('rate-updated-at');
+        if (statusText) statusText.textContent = appState.rateUpdatedAt;
+        saveState();
+        updateHeaderStats();
+        convertFromJpy();
+        if (appState.activeTab === 'prep') renderExpenses();
+      }
+    }
+
+    function convertFromJpy() {
+      const jpy = Number(document.getElementById('calc-jpy').value) || 0;
+      const krw = Math.round((jpy / 100) * appState.exchangeRate);
+      document.getElementById('calc-krw').value = krw;
+    }
+
+    function convertFromKrw() {
+      const krw = Number(document.getElementById('calc-krw').value) || 0;
+      const jpy = Math.round((krw / appState.exchangeRate) * 100);
+      document.getElementById('calc-jpy').value = jpy;
+    }
+
+    function setQuickJpy(amount) {
+      document.getElementById('calc-jpy').value = amount;
+      convertFromJpy();
+    }
+
+    // 13. Share / Copy Summary to Clipboard
+    function copySummaryToClipboard() {
+      const hotel = HOTEL_OPTIONS.find(h => h.id === appState.selectedHotelId) || HOTEL_OPTIONS[0];
+      const { totalBudget, totalSpent, reserve, catTotals } = getPlannerTotals();
+      let summary = `[2027.01-02 겨울방학 · 부산(PUS) 출발 오사카 3박 4일 커플 여행]\n`;
+      summary += `• 4성급 역세권 숙소: ${hotel.name} (${hotel.price3N})\n`;
+      summary += `• 2인 예산 플래너: 총 예산 ${totalBudget.toLocaleString()}원 / 예상 지출 ${totalSpent.toLocaleString()}원 / 예비비 ${reserve.toLocaleString()}원\n`;
+      summary += `  (${catTotals.map(c => `${c.label.split(' ')[0]} ${(c.sum / 10000).toLocaleString()}만`).join(' + ')})\n\n`;
+
+      [1, 2, 3, 4].forEach(day => {
+        const meta = DEFAULT_DAY_META[day];
+        summary += `■ Day ${day} (${meta.shortTitle})\n`;
+        const items = appState.itinerary
+          .filter(i => Number(i.day) === day)
+          .sort((a, b) => a.time.localeCompare(b.time));
+        items.forEach(item => {
+          summary += `  - ${item.time} [${item.cat}] ${item.name}\n`;
+        });
+        summary += `\n`;
+      });
+
+      const textarea = document.createElement('textarea');
+      textarea.value = summary;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('여자친구에게 공유할 확정 일정·예산 요약이 복사되었습니다!');
+      } catch (err) {
+        showToast('복사에 실패했습니다.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function resetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      loadState();
+      updateHotelBanner();
+      updateHeaderStats();
+      switchTab(appState.activeTab);
+      showToast('확정된 커플 기본 일정 및 예산 플래너로 초기화되었습니다.');
+    }
+
+    // 14. Initialize App
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateHotelBanner();
+      updateHeaderStats();
+      switchTab('overview');
+      lucide.createIcons();
+      fetchLiveExchangeRate(false);
+      fetchOsakaWeather(false);
+    });
+  </script>
+</body>
+</html>
